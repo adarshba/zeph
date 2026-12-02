@@ -15,7 +15,7 @@ Write `~/.config/zeph/benny.md`, the file **benny** and **benny-incident** read 
 1. If the file exists, read it and treat its values as the current answers. Change only what the operator changes.
 2. Learn what you can before asking. List the chat, log, metric and code-hosting tools this session can reach, and read any existing runbook the operator points at.
 3. Ask for the rest, one section at a time, and offer what you found as the default:
-   - **Rules.** The alert channel and its id, the sign-off line, critical user paths, systems that are off limits, and whether an unattended run may post without approval.
+   - **Rules.** The environment's name, the alert channel and its id, the sign-off line, critical user paths and the label the verdict uses for them (`Users:` by default), systems that are off limits, and whether an unattended run may post without approval.
    - **Topology.** Accounts or projects, regions, hosts, the request path hop by hop, the services.
    - **Data sources.** Each source, what it answers, its quirks, and which to try first for each question.
    - **Known patterns.** Alerts that recur, each with the signature that identifies it.
@@ -25,4 +25,4 @@ Write `~/.config/zeph/benny.md`, the file **benny** and **benny-incident** read 
 
 ## Unattended triage (optional)
 
-Offer once to run benny on every new alert. Use the scheduler: a cron or scheduled task that runs the prompt in [`triage-prompt.md`](../../templates/triage-prompt.md) with the alert's coordinates. [The harness map](../../../../docs/harness.md) names it for each harness. Unattended posting needs the operator's explicit yes, recorded in the Rules section.
+Offer once to run benny on every new alert. The run must reach the operator's machine, because it reads `~/.config/zeph/benny.md`. Use the local poll the harness map names, every few minutes, with the poll form of [`triage-prompt.md`](../../templates/triage-prompt.md); a thread that already holds a benny verdict is skipped, so overlapping polls never post twice. A harness with event-driven automations can send one alert's coordinates instead. Unattended posting needs the operator's explicit yes, recorded in the Rules section.

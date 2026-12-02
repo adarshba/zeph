@@ -23,7 +23,7 @@ zeph skills name things the way any agent harness can read them. Read this file 
 | a read-only subagent | `subagent_type: "Explore"`. It keeps `Bash`, so the brief also says "do not edit files", and you check `git status` afterward. | `readonly: true` |
 | an isolated subagent (own checkout) | `isolation: "worktree"`. Name the branch or commit it checks out. | `environment: "cloud"`, with `cloud_base_branch` for the branch |
 | in the background | Omit. Subagents run in the background and notify you when they finish. | `run_in_background: true` |
-| resume a subagent | Spawn a new one and paste the earlier result into its brief. | `resume` |
+| resume a subagent | `SendMessage` to the agent's id or name; its context is intact. | `resume` |
 | attach files | List the paths in the brief. | `file_attachments` |
 
 ## Models
@@ -55,13 +55,16 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | Term in skills | Claude Code | Cursor |
 | --- | --- | --- |
 | the loop command (re-check on a timer or event) | `/loop` | `/loop` |
-| the scheduler (unattended, recurring runs) | `/schedule` | Cursor Automations |
+| the scheduler (unattended, recurring runs) | `/schedule`. It runs in the cloud and cannot read local files. | Cursor Automations |
+| a local poll (recurring runs on this machine) | `/loop <interval>` in a session left open | Cursor Automations, or `/loop` |
 | a persistent mode (keep a skill on every turn) | | a Custom Mode: Option+Enter on Mac or Alt+Enter on Windows when picking the skill, or Use as Mode from the skill entry |
 | plan mode | plan mode | Plan Mode |
-| remote agents | | cloud agents |
+| a project worker (a chat inside a coordinating project) | | a worker in a Cursor Project |
+| routine tools: `update_state` routines, routine wakes and webhooks, `SendToUser` secret requests | | Cursor Automations routines. The agent's details open from the chat header or with Cmd+Shift+I; the webhook URL looks like `https://api2.cursor.sh/automations/webhook/<id>`. |
+| remote agents | `isolation: "remote"`, where the session offers it | cloud agents |
 | the cleanup pass before a commit | `/simplify` | `/deslop` from the `cursor-team-kit` plugin |
 | the app-driving skill | `/run` | `control-ui` or `control-cli` from `cursor-team-kit` |
-| the skill-authoring guide | the **Authoring a skill** playbook alone | `create-skill` |
+| the skill-authoring guide | | `create-skill` |
 | review bots | Bot comments on a PR, such as Bugbot's, are ordinary review threads. Skip a step that starts or configures a bot that the PR doesn't have. | Bugbot |
 
 ## setup-zeph

@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
@@ -7,14 +8,12 @@ const full = process.argv.includes("--full");
 
 type Gate = { name: string; run: () => Promise<string[]> | string[] };
 
-const walk = (dir: string): string[] =>
-  readdirSync(dir).flatMap((entry) => {
-    if (entry === "node_modules" || entry === ".git") return [];
-    const path = join(dir, entry);
-    return statSync(path).isDirectory() ? walk(path) : [path];
-  });
-
-const files = walk(root);
+const files = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root })
+  .stdout.toString()
+  .split("\n")
+  .filter(Boolean)
+  .map((file) => join(root, file))
+  .filter((file) => existsSync(file) && statSync(file).isFile());
 const text = files
   .filter((file) => file !== import.meta.path && !/\.(png|jpe?g|gif|lockb)$/.test(file))
   .map((file) => ({ file, body: readFileSync(file, "utf8") }));
@@ -27,8 +26,8 @@ const grep = (pattern: RegExp, scope = text) =>
       .flatMap((line, index) => (pattern.test(line) ? [`${relative(root, file)}:${index + 1}: ${line.trim().slice(0, 120)}`] : [])),
   );
 
-const exec = async (cmd: string[], cwd = root) => {
-  const proc = Bun.spawn(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
+const exec = async (cmd: string[], cwd = root, env: Record<string, string> = {}) => {
+  const proc = Bun.spawn(cmd, { cwd, env: { ...process.env, ...env }, stdout: "pipe", stderr: "pipe" });
   const [stdout, stderr, code] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
@@ -37,19 +36,29 @@ const exec = async (cmd: string[], cwd = root) => {
   return { code, output: stdout + stderr };
 };
 
-const failure = async (cmd: string[], cwd = root) => {
-  const { code, output } = await exec(cmd, cwd);
+const failure = async (cmd: string[], cwd = root, env: Record<string, string> = {}) => {
+  const { code, output } = await exec(cmd, cwd, env);
   return code === 0 ? [] : [`${cmd.join(" ")} exited ${code}`, ...output.trim().split("\n").slice(-15)];
 };
 
 const manifest: unknown = JSON.parse(readFileSync(join(plugin, ".claude-plugin/plugin.json"), "utf8"));
-const skillFolders =
+const listed =
   manifest && typeof manifest === "object" && "skills" in manifest && Array.isArray(manifest.skills)
     ? manifest.skills.filter((folder): folder is string => typeof folder === "string")
-    : ["./skills/"];
+    : [];
+const skillFolders = [...new Set(["./skills/", ...listed].map((folder) => join(plugin, folder)))];
 const skills = skillFolders.flatMap((folder) =>
-  readdirSync(join(plugin, folder)).map((skill) => ({ skill, path: join(plugin, folder, skill, "SKILL.md") })),
+  readdirSync(folder).map((skill) => ({ skill, path: join(folder, skill, "SKILL.md") })),
 );
+
+const frontmatter = (path: string): unknown => Bun.YAML.parse(readFileSync(path, "utf8").split(/^---$/m)[1] ?? "");
+const field = (head: unknown, key: string) =>
+  head && typeof head === "object" && key in head ? Reflect.get(head, key) : undefined;
+
+const linkTargets = (body: string) =>
+  [...body.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)[^)]*\)|^\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm)]
+    .map(([, inline, reference]) => (inline ?? reference ?? "").replace(/^<|>$/g, "").split("#")[0] ?? "")
+    .filter((target) => target && !/^[a-z][a-z0-9+.-]*:/i.test(target) && !target.startsWith("/"));
 
 const gates: Gate[] = [
   { name: "marketplace manifest", run: () => failure(["claude", "plugin", "validate", root]) },
@@ -63,7 +72,7 @@ const gates: Gate[] = [
     name: "harness-neutral prose",
     run: () =>
       grep(
-        /\bCursor\b|`Task`|\bAskQuestion\b|\bgeneralPurpose\b|readonly: ?true|run_in_background|\btodolist\b|\.cursor\/|\.mdc\b|Custom Modes?|cloud agents?|cursor-team-kit|\/deslop|control-(ui|cli)|\bcreate-skill\b|\bAutomations\b|Agent Skills format|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|grok-|subagent_type|Option\+Enter|-fast\b/,
+        /\bCursor\b|\bcursor\b(?! (position|movement))|api2\.cursor|Cmd\+Shift|`Task`|\bAskQuestion\b|\bgeneralPurpose\b|readonly: ?true|run_in_background|\btodolist\b|\.cursor\/|\.mdc\b|Custom Modes?|cloud agents?|cursor-team-kit|\/deslop|control-(ui|cli)|\bcreate-skill\b|\bAutomations\b|Agent Skills format|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|grok-|subagent_type|Option\+Enter|-fast\b/,
         markdown.filter(({ file }) => file.startsWith(plugin) && file !== join(plugin, "docs/harness.md")),
       ),
   },
@@ -72,11 +81,12 @@ const gates: Gate[] = [
     run: () =>
       skills.flatMap(({ skill, path }) => {
         if (!existsSync(path)) return [`${skill}: no SKILL.md`];
-        const head = readFileSync(path, "utf8").split("---")[1] ?? "";
-        const name = head.match(/^name:\s*(.+)$/m)?.[1]?.trim();
+        const head = frontmatter(path);
+        const name = field(head, "name");
+        const description = field(head, "description");
         return [
-          ...(name === skill ? [] : [`${skill}: name is ${name ?? "missing"}`]),
-          ...(/^description:\s*\S/m.test(head) ? [] : [`${skill}: no description`]),
+          ...(name === skill ? [] : [`${skill}: name is ${String(name)}`]),
+          ...(typeof description === "string" && description.trim() ? [] : [`${skill}: no description`]),
         ];
       }),
   },
@@ -84,7 +94,7 @@ const gates: Gate[] = [
     name: "relative links resolve",
     run: () =>
       markdown.flatMap(({ file, body }) =>
-        [...body.matchAll(/\]\(((?:\.{1,2}\/|[A-Za-z][^):#\s]*\.md)[^)#\s]*)[^)]*\)/g)].flatMap(([, target = ""]) =>
+        linkTargets(body).flatMap((target) =>
           existsSync(resolve(dirname(file), target)) ? [] : [`${relative(root, file)} -> ${target}`],
         ),
       ),
@@ -107,7 +117,10 @@ const fullGates: Gate[] = [
     name: "statechart scripts",
     run: async () => {
       const cwd = join(plugin, "skills/statechart/scripts");
-      return [...(await failure(["npm", "install", "--no-audit", "--no-fund"], cwd)), ...(await failure(["npm", "test"], cwd))];
+      return [
+        ...(await failure(["npm", "install", "--no-audit", "--no-fund", "--no-package-lock"], cwd)),
+        ...(await failure(["npm", "test"], cwd, { TMPDIR: realpathSync(tmpdir()) })),
+      ];
     },
   },
   {

@@ -114,7 +114,7 @@ Close calls:
 Not in zeph:
 
 - The cleanup pass before a commit and the app-driving skill ship outside zeph. The harness map names them.
-- The loop command and the skill-authoring guide are harness built-ins.
+- The loop command and the skill-authoring guide come from the harness, where it has them. The harness map says which.
 - zeph has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles

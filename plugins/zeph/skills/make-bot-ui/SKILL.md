@@ -30,13 +30,13 @@ The webhook URL and the sender key live on that routine's panel after the routin
 
 Tell the user to do this:
 
-1. Click this agent's name in the chat header, or press **Cmd+Shift+I**.
+1. Open this agent's details from the chat header. The harness map's routine tools row names the shortcut.
 2. Find the **Routines** list under the computer preview.
 3. Open this webhook routine.
 4. Copy the webhook URL. The user may paste the URL in chat.
 5. Copy the sender key. The user must not paste the sender key in chat.
 
-The URL looks like `https://api2.cursor.sh/automations/webhook/<id>` with no query string. Copy the URL from the routine. Do not guess the id.
+The URL is the routine's webhook URL, in the shape the harness map gives, with no query string. Copy the URL from the routine. Do not guess the id.
 
 ## Request the sender key
 

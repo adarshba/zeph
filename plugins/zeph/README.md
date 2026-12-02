@@ -17,7 +17,7 @@ in claude code, from a checkout of the zeph repository:
 
 claude code installs a cached copy, so after you change zeph, run `claude plugin update zeph@zeph` and start a new session.
 
-zeph works in any agent harness. skills use neutral terms, and the [harness map](./docs/harness.md) translates each one for claude code and cursor. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
+zeph works in any agent harness. skills use neutral terms, and the [harness map](./docs/harness.md) translates each one for every supported harness. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
 
 ## get started
 
