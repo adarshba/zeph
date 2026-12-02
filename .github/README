@@ -1,0 +1,90 @@
+zeph
+====
+
+If you want to go fast, go deep first.
+
+A personal toolkit of agent skills, playbooks and subagents for rigorous
+engineering work, packaged as a plugin for Claude Code and as plain skills
+for Codex, Cursor and other agents.
+
+Source: https://github.com/adarshba/zeph
+
+
+What is this?
+-------------
+
+One router skill, pilot, reads your task, picks one of twenty-two
+playbooks (bug fix, feature, refactoring, perf, investigation, shipping and
+more) and runs the other skills as its steps need them. Skills use neutral
+terms; plugins/zeph/docs/harness.md maps each one to the agent you run.
+
+
+Quick Start
+-----------
+
+Claude Code:
+
+  claude plugin marketplace add adarshba/zeph
+  claude plugin install zeph@zeph
+
+Codex, Cursor and other agents, skills only:
+
+  npx skills add adarshba/zeph
+
+Then pick models with /zeph:setup-zeph and start real work with
+/zeph:pilot. Unsure which skill fits? Ask /zeph:help.
+
+Claude Code installs a cached copy. After a skill changes, run
+"claude plugin update zeph@zeph" and start a new session.
+
+
+Skills
+------
+
+  pilot          default entry point for any non-trivial task
+  help           which skill, playbook or principle fits
+  setup-zeph     pick the model and effort for each role
+  how, why       how a subsystem works; why it was built that way
+  interrogate    reviewers with different lenses try to break a diff
+  arena, swarm   parallel attempts at one thing; parallel workers on slices
+  failure-map    every exit of an endpoint, its status, severity and log line
+  doc            RFCs, design docs and runbooks traced to the code
+  tdd            failing test first, then the fix
+  unslop         strip AI tells from writing
+  benny          production alert triage and incident RCA
+
+Twenty-four principle skills back these. plugins/zeph/README.md lists
+every skill and playbook.
+
+
+Configuration
+-------------
+
+Anything that names real systems lives outside the repository, in
+~/.config/zeph/. Each file is optional; skills fall back to the repo's own
+conventions without it.
+
+  benny.md   alert channel, topology and data sources (written by
+             /zeph:setup-benny)
+  pr.md      PR house format, forges and single-commit repositories
+  docs.md    where each kind of doc is published
+  api.md     log store, API spec and status rules for failure-map
+  deny.txt   terms "bun run check" refuses to find in the repository
+
+
+Development
+-----------
+
+  bun install
+  bun run check        manifests, names, frontmatter, links,
+                       harness-neutral prose, deny list
+  bun run check:full   plus the bundled script tests and a live
+                       routing smoke
+
+While editing, "claude --plugin-dir plugins/zeph" loads the working copy.
+
+
+License
+-------
+
+MIT
