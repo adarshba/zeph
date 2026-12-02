@@ -4,6 +4,10 @@
 
 if you want to go fast, go deep first. zeph is one skill set for claude code, codex and any other agent harness. a router, [`/pilot`](./skills/pilot/SKILL.md), picks a playbook for your task, and every change gets proven before it's called done.
 
+![zeph's pilot fixing a failing test](../../docs/demo.gif)
+
+a real run: pilot picks the bug-fix playbook, fixes an off-by-one, tests go 2/3 → 3/3.
+
 a few skills you won't find elsewhere:
 
 - [`/benny`](./automations/benny/README.md) triages a production alert and writes the rca.

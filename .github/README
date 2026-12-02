@@ -18,6 +18,9 @@ A few skills you won't find elsewhere:
   interrogate    sends reviewers with different lenses to break a diff
 
 Source: https://github.com/adarshba/zeph
+Demo:   https://github.com/adarshba/zeph/blob/main/docs/demo.gif
+        a real run: pilot picks the bug-fix playbook, fixes an
+        off-by-one, tests go 2/3 -> 3/3
 
 
 What is this?
