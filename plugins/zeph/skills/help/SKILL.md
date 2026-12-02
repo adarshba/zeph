@@ -6,11 +6,11 @@ disable-model-invocation: true
 
 # Help
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in zeph skills to Claude Code.
+Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
 
 Answer the user's question about zeph, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a zeph run spends real tokens, so let them send the prompt.
 
-A message that asks for work, such as "use zeph to fix this bug", is not a help question. Read [`pilot`](../pilot/SKILL.md), do the work under it, and mention once that a Custom Mode keeps it on.
+A message that asks for work, such as "use zeph to fix this bug", is not a help question. Read [`pilot`](../pilot/SKILL.md), do the work under it, and mention once that a persistent mode keeps it on.
 
 This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, so give the user the file's absolute path.
 
@@ -26,7 +26,7 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- No `~/.cursor/rules/zeph-models.mdc` means `/setup-zeph` hasn't run for this user, so every role uses its default model.
+- No models rule means `/setup-zeph` hasn't run for this user, so every role uses its default model.
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/maintain-formal-verification-skill` if the question touches that code.
 
@@ -45,9 +45,7 @@ Installing changes nothing until the user invokes a skill. Only `/setup-zeph` lo
 
 If cost is the worry, say where the tokens go and how to spend fewer. zeph spends extra tokens on subagents and review panels. Rerun `/setup-zeph` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/pilot` for work that needs rigor.
 
-zeph is written with Cursor names. In Claude Code each command takes a `zeph:` prefix, such as `/zeph:pilot`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
-
-Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/pilot`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes and `/loop` are Cursor features, so those parts may not work there.
+zeph works in any agent harness. Skills use neutral terms, and the [harness map](../../docs/harness.md) translates each one for every harness it covers. A step with no equivalent in the user's harness is skipped with a one-line note. Claude Code prefixes commands, such as `/zeph:pilot`.
 
 ## Start a task with `/pilot`
 
@@ -56,10 +54,10 @@ Other tools can read the skills, because they use the Agent Skills format. But m
 Whether `/pilot` stays on depends on how the user starts it:
 
 - Enter on `/pilot` attaches the skill to one message. It fades as the chat moves on.
-- Option+Enter on Mac or Alt+Enter on Windows, or Use as Mode from the skill entry, makes it a Custom Mode. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
-- Cursor's docs list Custom Modes in the Agents Window and the CLI. Elsewhere, start each new task with `/pilot`.
+- Making it a persistent mode, in a harness that has one, keeps it on. The harness map says how. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
+- The harness's docs say where persistent modes run. Elsewhere, start each new task with `/pilot`.
 
-Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `/pilot` already uses `pilot-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "pilot-agent"`.
+Link the harness's skills docs when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `/pilot` already uses the delegate agent for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it as the delegate agent.
 
 ## Pick a skill
 
@@ -80,7 +78,7 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Know what a small diff could break outside itself | [`/blast-radius`](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
-| Run parallel checks over slices, or race workers, as cloud agents | [`/swarm`](../swarm/SKILL.md) |
+| Run parallel checks over slices, or race workers, as isolated subagents | [`/swarm`](../swarm/SKILL.md) |
 | Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
@@ -115,8 +113,8 @@ Close calls:
 
 Not in zeph:
 
-- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
-- `/loop` and `/create-skill` are Cursor built-ins.
+- The cleanup pass before a commit and the app-driving skill ship outside zeph. The harness map names them.
+- The loop command and the skill-authoring guide are harness built-ins.
 - zeph has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles
@@ -130,9 +128,9 @@ Playbooks are step lists inside `/pilot`, not skills, so they have no slash comm
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.
 
-Without `/pilot`, a phrase such as "babysit this pr" can start Cursor's own skill for the same job instead. The Playbooks section of [`pilot`](../pilot/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
+Without `/pilot`, a phrase such as "babysit this pr" can start the harness's own skill for the same job instead. The Playbooks section of [`pilot`](../pilot/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
 
-zeph has no planning skill. Cursor's Plan Mode works alongside it. For work that spans phases or stacked PRs, asking `/pilot` for a plan runs the [Multi-phase plan playbook](../pilot/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `/architect` settles it in code first.
+zeph has no planning skill. The harness's plan mode works alongside it. For work that spans phases or stacked PRs, asking `/pilot` for a plan runs the [Multi-phase plan playbook](../pilot/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `/architect` settles it in code first.
 
 Principles are one-rule skills that `/pilot` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
@@ -140,12 +138,12 @@ Principles are one-rule skills that `/pilot` reads and cites in its replies. The
 
 | Symptom | Fix |
 |---|---|
-| The mode stopped applying after a few turns | It was started with Enter. Start it as a Custom Mode, or start each task with `/pilot`. |
+| The mode stopped applying after a few turns | It was started with Enter. Start it as a persistent mode, or start each task with `/pilot`. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | The rule from `/setup-zeph` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only `/setup-zeph` loads from the user's words. The others load when the user types them or when `/pilot` runs them, and it doesn't run every skill. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them as cloud agents, which each get their own machine. |
+| Parallel agents overwrote each other | Give each agent its own worktree, or run them as isolated subagents, which each get their own checkout. |
 | An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 

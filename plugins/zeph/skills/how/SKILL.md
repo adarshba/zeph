@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # How
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in zeph skills to Claude Code.
+Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
 
 Explore the codebase to answer "how does X work?" questions.
 
@@ -14,7 +14,7 @@ If the scope is ambiguous, state your interpretation and explore. The user can r
 
 ## 1. Explain
 
-Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass. Give it the user's question and this brief:
+Spawn one read-only subagent that explores and explains in one pass. Give it the user's question and this brief:
 
 > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 

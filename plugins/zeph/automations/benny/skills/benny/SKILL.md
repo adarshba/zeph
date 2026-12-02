@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Benny
 
+Read [the harness map](../../../../docs/harness.md) once per session before you follow this skill.
+
 Triage one alert and post one verdict in its thread. Investigate read-only: find which layer produced the alerting number, who or what caused it, whether users were affected, and what to change. For a full incident write-up, hand off to **benny-incident**.
 
 ## Environment

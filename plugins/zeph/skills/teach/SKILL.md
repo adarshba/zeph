@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Teach
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in zeph skills to Claude Code.
+Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
 
 **You explain what a thing is, how it works, and why it's built that way, in one plain account at the person's pace. The goal is that they understand it, not that you change anything.**
 

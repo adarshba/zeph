@@ -1,0 +1,72 @@
+# Harness map
+
+zeph skills name things the way any agent harness can read them. Read this file once per session, find your harness's column, and use its value wherever a skill uses the term on the left. `<zeph>` is the folder that holds `skills/`, `automations/` and `docs/`. A term with no value in your column has no equivalent: put one line in your reply, `Skipped in <harness>: <step>. <reason>.`, then go on to the next step. When a later step needs what the skipped step made, leave a placeholder and name it in that line. Never pass a field or value the tool schema rejects.
+
+## Tools
+
+| Term in skills | Claude Code | Cursor |
+| --- | --- | --- |
+| spawn a subagent | `Agent` | `Task` |
+| ask a multiple-choice question | `AskUserQuestion`. In `-p` mode it is absent, so ask in plain text. | `AskQuestion` |
+| the todo list | `TodoWrite` if the session offers it. Otherwise keep the list in your reply and update it at each phase. | the todolist tool |
+| run the **name** skill | `Read` `<zeph>/skills/<name>/SKILL.md` (benny's skills: `<zeph>/automations/benny/skills/<name>/SKILL.md`) and follow it. The `Skill` tool refuses most zeph skills. Tell the user to type `/zeph:<name>`. | `/<name>` |
+| search files | `Grep`, `Glob`, or `Bash` with `rg` when the session has neither. | `Grep`, `Glob` |
+| open a PR | The forge command the step gives, such as `gh pr create`. | the built-in PR tool, or the forge command |
+
+## Subagents
+
+| Term in skills | Claude Code | Cursor |
+| --- | --- | --- |
+| a general-purpose subagent | `subagent_type: "general-purpose"`. It keeps the session's MCP servers. | `subagent_type: generalPurpose` |
+| the delegate agent | `subagent_type: "zeph:pilot-agent"` | `subagent_type: pilot-agent` |
+| the comment reviewer | `subagent_type: "zeph:comment-sicko"` | `subagent_type: comment-sicko` |
+| a read-only subagent | `subagent_type: "Explore"`. It keeps `Bash`, so the brief also says "do not edit files", and you check `git status` afterward. | `readonly: true` |
+| an isolated subagent (own checkout) | `isolation: "worktree"`. Name the branch or commit it checks out. | `environment: "cloud"`, with `cloud_base_branch` for the branch |
+| in the background | Omit. Subagents run in the background and notify you when they finish. | `run_in_background: true` |
+| resume a subagent | Spawn a new one and paste the earlier result into its brief. | `resume` |
+| attach files | List the paths in the brief. | `file_attachments` |
+
+## Models
+
+Skills write a model as `<model> <effort>`, such as `opus high`.
+
+| Term in skills | Claude Code | Cursor |
+| --- | --- | --- |
+| `<model> <effort>`, such as `opus high` | `model: "opus"`, `effort: "high"`. `model` takes `opus`, `sonnet`, `haiku`, `fable`. | `claude-<model>-<version>-<effort>`, with `-fast` on Opus 5.5: `opus high` is `claude-opus-5-5-high-fast` |
+| another vendor's model | Omit `model` so the seat runs on the session model, and say so. | `gemini-4-neon-<effort>` |
+| `other-vendor <effort>`, another vendor's model in the models rule | None. The `Agent` tool lists only Claude models, so setup-zeph writes `inherit-parent` in this seat. | `gemini-4-neon-<effort>` |
+| `inherit-parent`, `auto` | Omit `model`. | Omit `model` and spawn a general-purpose subagent. |
+| the models rule | `~/.claude/rules/zeph-models.md`. Every new session loads it, so its role lines are already in context. If not, read it. A missing file or line means the skill's default. | `~/.cursor/rules/zeph-models.mdc`, with `alwaysApply: true` frontmatter |
+
+## Paths
+
+| Term in skills | Claude Code | Cursor |
+| --- | --- | --- |
+| the project skills folder | `.claude/skills/` | `.cursor/skills/` |
+| the user skills folder | `~/.claude/skills/` | `~/.cursor/skills/` |
+| the plugins folder, the plugin manifest | `~/.claude/plugins/`, `.claude-plugin/plugin.json` | `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` |
+| always-on project rules | `CLAUDE.md`, or `AGENTS.md` when there is no `CLAUDE.md` | `.cursor/rules/*.mdc` with `alwaysApply: true` |
+| session transcripts | `~/.claude/projects/<slug>/<session>.jsonl`. The slug is the workspace path with each `/` and `.` changed to `-`. The newest `.jsonl` is the current session; `<session>/subagents/` holds its subagents. Read only this workspace's folder. | `~/.cursor/projects/<slug>/agent-transcripts/` |
+| a worktree folder | `.claude/worktrees/` | `.cursor/worktrees/` |
+| the harness app's data folder | | `~/Library/Application Support/Cursor` |
+
+## Features
+
+| Term in skills | Claude Code | Cursor |
+| --- | --- | --- |
+| the loop command (re-check on a timer or event) | `/loop` | `/loop` |
+| the scheduler (unattended, recurring runs) | `/schedule` | Cursor Automations |
+| a persistent mode (keep a skill on every turn) | | a Custom Mode: Option+Enter on Mac or Alt+Enter on Windows when picking the skill, or Use as Mode from the skill entry |
+| plan mode | plan mode | Plan Mode |
+| remote agents | | cloud agents |
+| the cleanup pass before a commit | `/simplify` | `/deslop` from the `cursor-team-kit` plugin |
+| the app-driving skill | `/run` | `control-ui` or `control-cli` from `cursor-team-kit` |
+| the skill-authoring guide | the **Authoring a skill** playbook alone | `create-skill` |
+| review bots | Bot comments on a PR, such as Bugbot's, are ordinary review threads. Skip a step that starts or configures a bot that the PR doesn't have. | Bugbot |
+
+## setup-zeph
+
+The models rule is the one rule zeph writes outside its own folder.
+
+- **Claude Code.** The detected models are the `model` values the `Agent` tool schema lists, each with an effort from its `effort` values. Write each as `<model> <effort>`, such as `opus high`. Write `~/.claude/rules/zeph-models.md` with no frontmatter. Never put the role lines in `CLAUDE.md` or `AGENTS.md`.
+- **Cursor.** The detected models are the slugs the `Task` tool accepts. Write `~/.cursor/rules/zeph-models.mdc` with `alwaysApply: true` frontmatter.

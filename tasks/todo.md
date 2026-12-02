@@ -1,21 +1,24 @@
 # zeph
 
 ## Done
-- [x] Import the upstream plugin (0.15.50, plus the `automations/benny` pack) into `plugins/zeph`
-- [x] Rename to zeph: `/zeph:pilot`, `/zeph:help`, `zeph:pilot-agent`, `setup-zeph`, `zeph-models`
-- [x] Validate marketplace and plugin; 345 local links resolve; bundled tests match upstream
+- [x] Import the upstream plugin (0.15.50) into `plugins/zeph`; rename to `/zeph:pilot`, `/zeph:help`, `zeph:pilot-agent`
+- [x] `scripts/check.ts`: `bun run check` and `bun run check:full`
+- [x] benny: same pack layout, RCA core; environment in `~/.config/zeph/benny.md`
+- [x] Harness map `docs/harness.md` (Claude Code + Cursor); skill preambles point at it
+- [x] `pilot-agent`: no Cursor model id; skill lookup pinned to the zeph manifest
+- [x] Root README and LICENSE
 
-## Next: harness-neutral wording
-56 files and 206 mentions name Cursor. Skills should speak in neutral terms, with one mapping file per harness.
+## In progress
+- [ ] Neutral prose in 33 files (gate: "harness-neutral prose")
+- [ ] Model defaults: opus high everywhere, no fable or other-vendor defaults
+- [ ] Adversarial review of the whole diff, then fixes
 
-- [ ] Pick the neutral vocabulary: "spawn a subagent" (`Task`), "ask a multiple-choice question" (`AskQuestion`),
-      "the general-purpose agent" (`generalPurpose`), "the models rule" (`~/.cursor/rules/zeph-models.mdc`)
-- [ ] Turn `docs/harness/claude-code.md` into a neutral → harness map; add `cursor.md` if Cursor stays supported
-- [ ] Rewrite the 22 skill preambles to "read `docs/harness/<your harness>.md`"
-- [ ] Decide on Cursor-only parts: Bugbot (21 mentions), Custom Mode, cloud agents, `automations/benny`
-- [ ] `agents/pilot-agent.md` searches `~/.cursor/plugins/` for `skills/pilot/SKILL.md` and takes the highest version;
-      make it harness-neutral and pin it to the zeph copy
-- [ ] `agents/pilot-agent.md` `model:` holds a Cursor slug (`claude-opus-5-5-xhigh-fast`)
+## Ship
+Blocked: the GitGuardian pre-push hook needs the VPN.
+- [ ] Push `main`; one PR per branch, squash-merge in order:
+      `chore/check-script` → `feat/benny` → `refactor/harness-neutral` → `chore/model-defaults`
+- [ ] `bun run check:full` green before each merge
 
-## Later: personalise
+## Later
 - [ ] Merge `~/.claude` rules, skills and hooks in; drop what overlaps
+- [ ] Cursor manifest (`plugins/zeph/plugin.json`) has no benny skills path; confirm Cursor's schema first

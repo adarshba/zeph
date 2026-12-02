@@ -17,7 +17,8 @@ in claude code, from a checkout of the zeph repository:
 
 claude code installs a cached copy, so after you change zeph, run `claude plugin update zeph@zeph` and start a new session.
 
-claude code prefixes plugin commands and agents, so `/pilot` is `/zeph:pilot`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/zeph:setup-zeph` writes your model choices to `~/.claude/rules/zeph-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
+zeph works in any agent harness. skills use neutral terms, and the [harness map](./docs/harness.md) translates each one for claude code and cursor. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
+
 ## get started
 
 two steps:
@@ -27,13 +28,13 @@ two steps:
 
 new here? the [zeph guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/help`](./skills/help/SKILL.md).
 
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus 5.5 at xhigh, and no role runs above xhigh. outside a review panel, fable 5.2 runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is fable 5.2 / opus 5.5 / gemini 4 neon. [`/setup-zeph`](./skills/setup-zeph/SKILL.md) changes any of it.
+that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus at high effort, and no role runs above xhigh. fable runs only when you name it. the default panel is two opus seats with different lenses plus one model from another vendor where your harness has one. [`/setup-zeph`](./skills/setup-zeph/SKILL.md) changes any of it.
 
 ## usage
 
 use [`/pilot`](./skills/pilot/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
 
-pick `/pilot` from the `/` menu before you type your task, so cursor attaches the skill to the message.
+pick `/pilot` from the `/` menu before you type your task, so the harness attaches the skill to the message.
 
 ### just use [`/pilot`](./skills/pilot/SKILL.md)
 
@@ -89,9 +90,9 @@ when invoked it:
 
 the full rules and playbooks live in [`skills/pilot/SKILL.md`](./skills/pilot/SKILL.md).
 
-to keep [`/pilot`](./skills/pilot/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. that makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which cursor offers in the agents window and the cli. it stays in context every turn until you exit the mode. plain enter attaches it to one message only.
+to keep [`/pilot`](./skills/pilot/SKILL.md) on across turns, start it as a persistent mode where your harness has one. it stays in context every turn until you exit the mode. a plain invocation attaches it to one message only.
 
-[`/pilot`](./skills/pilot/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
+[`/pilot`](./skills/pilot/SKILL.md) works extremely well with the loop command. you can make your harness work for many hours without sacrificing rigor.
 
 ## skills
 
@@ -202,11 +203,11 @@ help:              /help which skill should i use to review this branch?
 
 [`/pilot`](./skills/pilot/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
 
-zeph also ships [`subagent_type: "pilot-agent"`](./agents/pilot-agent.md) as the wrapper for delegates spawned during a run. it reads `pilot` in full, including its inline principles index, before doing any work. substituting `generalPurpose` skips that read and drifts. do not spawn `pilot-agent` to run the playbook itself.
+zeph also ships the delegate agent, [`pilot-agent`](./agents/pilot-agent.md), as the wrapper for delegates spawned during a run. it reads `pilot` in full, including its inline principles index, before doing any work. substituting a general-purpose subagent skips that read and drifts. do not spawn `pilot-agent` to run the playbook itself.
 
-[`/pilot`](./skills/pilot/SKILL.md) and [`subagent_type: "pilot-agent"`](./agents/pilot-agent.md) route through the same wrapper.
+[`/pilot`](./skills/pilot/SKILL.md) and [`pilot-agent`](./agents/pilot-agent.md) route through the same wrapper.
 
-zeph also ships [Comment Sicko](./agents/comment-sicko.md), a read-only comment reviewer available as `subagent_type: "comment-sicko"`. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+zeph also ships [Comment Sicko](./agents/comment-sicko.md), a read-only comment reviewer available as the comment reviewer in the [harness map](./docs/harness.md). usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
 
 ## principles
 
@@ -248,15 +249,15 @@ twenty-four short skills, one principle each. `pilot` indexes them inline and re
 
 a few things `pilot` references but doesn't bundle:
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
-- `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/autopilot` that watches a pr. inside `pilot`, pr-status requests go to the [babysit playbook](./skills/pilot/playbooks/babysit.md) instead.
+- the cleanup pass before a commit.
+- the app-driving skill, for clis, tuis, browsers, electron, and web.
+- the skill-authoring guide. some harnesses also ship a built-in pr watcher. inside `pilot`, pr-status requests go to the [babysit playbook](./skills/pilot/playbooks/babysit.md) instead.
 
-install `cursor-team-kit` alongside zeph if you want the full set.
+the [harness map](./docs/harness.md) names where each one comes from in your harness. install those alongside zeph if you want the full set.
 
 ## why are there no planning skills?
 
-cursor already has a great plan mode which works great with zeph. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/pilot`](./skills/pilot/SKILL.md) covers it, but it's not a default. 
+most harnesses already have a great plan mode which works great with zeph. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/pilot`](./skills/pilot/SKILL.md) covers it, but it's not a default. 
 
 ## make it yours
 
@@ -266,7 +267,7 @@ type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent trans
 
 models are configurable too. type [`/setup-zeph`](./skills/setup-zeph/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
 
-when a default changes, a rule written before the change still pins the old default until you run `/setup-zeph` again. that run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. to drop a pin it does not recognize, delete that role's line or the file first.
+when a default changes, a rule written before the change still pins the old value. delete that role's line to pick up the new default.
 
 ## license
 

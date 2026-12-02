@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Setup benny
 
+Read [the harness map](../../../../docs/harness.md) once per session before you follow this skill.
+
 Write `~/.config/zeph/benny.md`, the file **benny** and **benny-incident** read for everything specific to one environment. Start from [`environment.example.md`](../../templates/environment.example.md). It lives outside the repository because it names real systems.
 
 ## Steps
@@ -23,4 +25,4 @@ Write `~/.config/zeph/benny.md`, the file **benny** and **benny-incident** read 
 
 ## Unattended triage (optional)
 
-Offer once to run benny on every new alert. Use the harness's scheduler: a cron or scheduled task that runs the prompt in [`triage-prompt.md`](../../templates/triage-prompt.md) with the alert's coordinates. The harness map in `docs/harness/` names the scheduler. Unattended posting needs the operator's explicit yes, recorded in the Rules section.
+Offer once to run benny on every new alert. Use the scheduler: a cron or scheduled task that runs the prompt in [`triage-prompt.md`](../../templates/triage-prompt.md) with the alert's coordinates. [The harness map](../../../../docs/harness.md) names it for each harness. Unattended posting needs the operator's explicit yes, recorded in the Rules section.

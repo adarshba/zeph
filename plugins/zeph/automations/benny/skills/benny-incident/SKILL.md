@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Benny incident
 
+Read [the harness map](../../../../docs/harness.md) once per session before you follow this skill.
+
 Write the incident RCA. The investigation is **benny**'s: run its Environment, Hard rules and Investigation sections first unless this chat already holds that evidence.
 
 ## Document

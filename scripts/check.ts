@@ -60,6 +60,14 @@ const gates: Gate[] = [
     run: () => grep(/REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED/i),
   },
   {
+    name: "harness-neutral prose",
+    run: () =>
+      grep(
+        /\bCursor\b|`Task`|\bAskQuestion\b|\bgeneralPurpose\b|readonly: ?true|run_in_background|\btodolist\b|\.cursor\/|\.mdc\b|Custom Modes?|cloud agents?|cursor-team-kit|\/deslop|control-(ui|cli)|\bcreate-skill\b|\bAutomations\b|Agent Skills format|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|grok-|subagent_type|Option\+Enter|-fast\b/,
+        markdown.filter(({ file }) => file.startsWith(plugin) && file !== join(plugin, "docs/harness.md")),
+      ),
+  },
+  {
     name: "skill frontmatter",
     run: () =>
       skills.flatMap(({ skill, path }) => {
