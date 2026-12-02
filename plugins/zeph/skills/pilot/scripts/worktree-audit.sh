@@ -28,7 +28,7 @@ cd "$repo" || exit 1
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repo: $repo" >&2; exit 1; }
 
 # Main worktree is the first entry; everything else is a candidate.
-main_wt=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+main_wt=$(git worktree list --porcelain | sed -n 's/^worktree //p' | head -1)
 
 if [ -z "$base" ]; then
 	for cand in "$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" origin/main origin/master; do
@@ -69,15 +69,22 @@ elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
-slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
-transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
+# Each harness slugs the repo path its own way; see docs/harness.md. Claude Code
+# also gives a session started inside a worktree its own folder, named for the
+# worktree's path.
+cursor_slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
+claude_slug=$(printf '%s' "$main_wt" | sed 's#[/.]#-#g')
+transcripts=()
+for dir in "$HOME/.cursor/projects/$cursor_slug/agent-transcripts" \
+	"$HOME/.claude/projects/$claude_slug" "$HOME/.claude/projects/$claude_slug"-*; do
+	[ -d "$dir" ] && transcripts+=("$dir")
+done
 now=$(date +%s)
 
 echo "# base: $base"
 printf "SIZE\tAGE\tMERGED\tDIRTY\tREMOTE\tPR\tLAST_CHAT\tBUCKET\tWORKTREE\n"
 
-git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt; do
+git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r wt; do
 	[ "$wt" = "$main_wt" ] && continue
 
 	size=$(du -sh "$wt" 2>/dev/null | awk '{print $1}')
@@ -108,12 +115,22 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
 
-	# Most recent chat whose transcript operated in this worktree. Match path
-	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
+	scan=(${transcripts[@]+"${transcripts[@]}"})
+	wt_slug=$(printf '%s' "$wt" | sed 's#[/.]#-#g')
+	case "$wt_slug" in "$claude_slug"-*) ;; *)
+		for dir in "$HOME/.claude/projects/$wt_slug" "$HOME/.claude/projects/$wt_slug"-*; do
+			[ -d "$dir" ] && scan+=("$dir")
+		done ;;
+	esac
+
+	# Most recent chat whose transcript operated in this worktree. Match the path
+	# followed by a character that can't continue a path segment, so glint-482
+	# does not match glint-482-r37.
+	wt_re=$(printf '%s' "$wt" | sed 's/[][\.*^$?+(){}|]/\\&/g')
 	last="-"; last_ts=0
-	if [ -d "$transcripts" ]; then
-		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
-			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
+	if [ ${#scan[@]} -gt 0 ]; then
+		f=$(rg -l -0 -e "${wt_re}([^A-Za-z0-9._-]|\$)" "${scan[@]}" 2>/dev/null \
+			| xargs -0 stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
 			last=$(fmt_day "$last_ts" 2>/dev/null); fi
 	fi

@@ -22,9 +22,12 @@
 - [x] `/zeph:doc`: RFC, architecture, runbook; publishing per `~/.config/zeph/docs.md`
 - [x] PR style: repo template first, house format and forges in `~/.config/zeph/pr.md`;
       review comments and replies in `skills/pilot/references/review-comments.md`
+- [x] `/zeph:failure-map` (PR #8); log store, spec and status rules in `~/.config/zeph/api.md`
+- [x] Working rules into pilot Autonomy, `worker.md`, prove-it-works, boundary-discipline,
+      model-the-domain, typescript-best-practices and how (PR #9, stacked on #8)
+- [x] `worktree-audit.sh` scans Claude Code transcripts as well as Cursor's (PR #10)
 
 ## Later
-- [ ] Merge `~/.claude` rules, skills and hooks in; drop what overlaps
-- [ ] `skills/pilot/scripts/worktree-audit.sh` reads only the Cursor transcripts path
+- [ ] Merge the remaining `~/.claude` rules (shell, review, svelte) and hooks; drop what overlaps
 - [ ] Codex as a third harness column, if wanted
 - [ ] Bitbucket support in watch-pr; reviewer-mode re-review on each push
