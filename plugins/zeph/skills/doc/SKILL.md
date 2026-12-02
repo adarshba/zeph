@@ -1,0 +1,61 @@
+---
+name: doc
+description: "Write an RFC, design doc, architecture write-up or runbook grounded in the code, with one diagram, decision and risk tables, and no open questions. Use for /doc, \"write an RFC\", \"design doc\", \"explain the architecture\", \"write a runbook\", or \"document this\"."
+disable-model-invocation: true
+---
+
+# Doc
+
+Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+
+Write for a reader who skims a fifth of the page. Every claim comes from the code or a primary source you read in this task.
+
+## Environment
+
+Read `~/.config/zeph/docs.md` if it exists. It names where each kind of doc is published, the house header, and renderer quirks. Its rules override this file. Without it, write the doc as a markdown file beside the work and say where.
+
+## Pick the kind
+
+| Ask | Kind | Shape |
+| --- | --- | --- |
+| a change to make, a choice to settle | RFC or design doc | below |
+| how a system works | architecture | below |
+| steps someone repeats | runbook | the How-to mode of the **technical-writing** skill: one task, the common case first, a check after each step |
+| an incident | RCA | run **benny-incident** instead |
+| reference, a README, a tutorial | other | the mode the **technical-writing** skill picks |
+
+## RFC or design doc
+
+About one screen, in this order:
+
+1. **Summary.** One minute of reading: the problem, the change, and what it costs.
+2. **Flow.** One flowchart that covers every case: success, each failure, and each case you accept as is.
+3. **Decisions.** A table: decision, choice, why, the option you rejected.
+4. **What can go wrong.** A table: case, effect, status. Status is `handled` (name the code path), `accepted` (say why it's fine) or `fix before merge`.
+5. **Proof.** Tests, runs, or queries that show the change works, as links or commands.
+6. **Rollback.** The exact steps and what they leave behind.
+
+## Architecture
+
+1. One compact flowchart first: the clients, the services grouped by area, the data stores and the external systems, with numbered labels on the edges of the main journeys and a short legend. Aim for 30 to 40 nodes.
+2. Each main journey from its entry point to its outcome, in a few lines or a sequence diagram.
+3. Endpoint and table lists go in an appendix.
+
+Stop after step 1 and show it unless the ask names more.
+
+## Ground every claim
+
+- Trace each claim from the entry point through the definitions, types and call sites, then the tests. Read docs and comments last, as claims to check.
+- When a doc, comment or README disagrees with the code, the code wins. Say so in the doc and name the stale text.
+- No open questions. Search the draft for "open", "TBD", "?", "unclear" and "assume". Settle each one from the code or a source, and record it as a decision, an accepted risk or a fix before merge. Only an item that needs a live system you can't reach stays, named as such with the query that would settle it.
+- Every diagram must parse. Render Mermaid with the tool at hand before you hand it over.
+
+## Edit
+
+1. Run the **technical-writing** skill on the draft.
+2. Run the **unslop** skill.
+3. Spawn a fresh read-only subagent with the doc and the repo path, not your notes. It checks each claim against the code and returns the ones it can't confirm. Fix or cut each one.
+
+## Publish
+
+Publish where `~/.config/zeph/docs.md` says, and keep the local copy in step with it. Without that file, leave the markdown file. Reply with its path or link and a two-line summary.

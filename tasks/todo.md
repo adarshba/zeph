@@ -14,12 +14,12 @@
       skill-authoring guide, other-vendor seats (arena judge now runs in Claude Code)
 
 ## Ship
-- [ ] Squash-merge in order: `refactor/harness-neutral` (PR #3) → `fix/review-round-1` →
-      `refactor/drop-single-harness` → `feat/doc`
-- [ ] `bun run check:full` green before each merge
+- [x] Squash-merge in order: `refactor/harness-neutral` (PR #3) → `fix/review-round-1` (PR #4) →
+      `refactor/drop-single-harness` (PR #5) → `feat/doc`
+- [x] `bun run check` green before each merge; `bun run check:full` green before `feat/doc`
 
 ## Next
-- [ ] `/zeph:doc`: RFC, architecture, runbook; publishing per `~/.config/zeph/docs.md`
+- [x] `/zeph:doc`: RFC, architecture, runbook; publishing per `~/.config/zeph/docs.md`
 
 ## Later
 - [ ] Merge `~/.claude` rules, skills and hooks in; drop what overlaps
