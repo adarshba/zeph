@@ -26,6 +26,9 @@
 - [x] Working rules into pilot Autonomy, `worker.md`, prove-it-works, boundary-discipline,
       model-the-domain, typescript-best-practices and how (PR #9, stacked on #8)
 - [x] `worktree-audit.sh` scans Claude Code transcripts as well as Cursor's (PR #10)
+- [x] Publish-ready: employer deny list in `~/.config/zeph/deny.txt`, install docs, manifest
+      homepage and repository, 0.16.0, `skills.sh.json` for benny
+- [ ] Make the repo public (pending the user's history decision)
 
 ## Later
 - [ ] Merge the remaining `~/.claude` rules (shell, review, svelte) and hooks; drop what overlaps

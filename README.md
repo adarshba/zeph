@@ -4,11 +4,19 @@ A personal agent toolkit: skills, playbooks and subagents for rigorous engineeri
 
 ## Install
 
-In Claude Code:
+Claude Code:
 
-```text
-/plugin marketplace add <path to this repository>
-/plugin install zeph@zeph
+```sh
+claude plugin marketplace add adarshba/zeph
+claude plugin install zeph@zeph
+```
+
+Inside a session, `/plugin marketplace add adarshba/zeph` and `/plugin install zeph@zeph` do the same.
+
+Codex, Cursor and other agents, skills only:
+
+```sh
+npx skills add adarshba/zeph
 ```
 
 Then run `/zeph:setup-zeph` to pick models, and start real work with `/zeph:pilot`. Unsure which skill fits? Ask `/zeph:help`. The [plugin README](plugins/zeph/README.md) lists every skill.

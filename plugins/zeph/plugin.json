@@ -1,11 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "zeph",
-  "version": "0.15.50",
+  "version": "0.16.0",
   "description": "if you want to go fast, go deep first. zeph helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
   "author": {
     "name": "adarsh.ba"
   },
+  "homepage": "https://github.com/adarshba/zeph",
+  "repository": "https://github.com/adarshba/zeph",
   "license": "MIT",
   "keywords": [
     "zeph",

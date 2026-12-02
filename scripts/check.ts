@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
 const plugin = join(root, "plugins/zeph");
 const full = process.argv.includes("--full");
 
-type Gate = { name: string; run: () => Promise<string[]> | string[] };
+type Gate = { name: string; skip?: string; run: () => Promise<string[]> | string[] };
 
 const files = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root })
   .stdout.toString()
@@ -55,6 +55,14 @@ const frontmatter = (path: string): unknown => Bun.YAML.parse(readFileSync(path,
 const field = (head: unknown, key: string) =>
   head && typeof head === "object" && key in head ? Reflect.get(head, key) : undefined;
 
+const denyFile = join(homedir(), ".config/zeph/deny.txt");
+const denied = existsSync(denyFile)
+  ? readFileSync(denyFile, "utf8")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+  : undefined;
+
 const linkTargets = (body: string) =>
   [...body.matchAll(/\]\(\s*(<[^>]*>|[^)\s]+)[^)]*\)|^\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm)]
     .map(([, inline, reference]) => (inline ?? reference ?? "").replace(/^<|>$/g, "").split("#")[0] ?? "")
@@ -66,7 +74,8 @@ const gates: Gate[] = [
   { name: "no upstream names", run: () => grep(/\bpstack\b|poteto/i) },
   {
     name: "no employer identifiers",
-    run: () => grep(/REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED|REDACTED/i),
+    ...(denied ? {} : { skip: `no ~/${relative(homedir(), denyFile)}` }),
+    run: () => (denied?.length ? grep(new RegExp(denied.join("|"), "i")) : []),
   },
   {
     name: "harness-neutral prose",
@@ -143,6 +152,10 @@ const fullGates: Gate[] = [
 
 let failed = 0;
 for (const gate of full ? [...gates, ...fullGates] : gates) {
+  if (gate.skip) {
+    console.log(`skip ${gate.name} (${gate.skip})`);
+    continue;
+  }
   const problems = await gate.run();
   console.log(`${problems.length ? "FAIL" : "ok  "} ${gate.name}`);
   for (const problem of problems.slice(0, 20)) console.log(`     ${problem}`);
