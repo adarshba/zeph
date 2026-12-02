@@ -96,7 +96,7 @@ a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so 
 
 ## skills
 
-[`/pilot`](./skills/pilot/SKILL.md) runs most of these for you when a step needs them (`why`, `architect`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles). the table below is for when you want one directly:
+[`/pilot`](./skills/pilot/SKILL.md) runs most of these for you when a step needs them (`why`, `architect`, `failure-map`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles). the table below is for when you want one directly:
 
 ```
 /how do we cancel runs? do we have an n+1 when we look up every run to cancel?
@@ -124,6 +124,7 @@ a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so 
 | [`/benny`](./automations/benny/README.md) | a production alert fired or an incident needs its rca. triages read-only and drafts one thread verdict, or the full rca with five whys. set up with `/setup-benny`. |
 | [`/blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
 | [`/architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
+| [`/failure-map`](./skills/failure-map/SKILL.md) | you're writing, changing, or reviewing an endpoint, webhook, or handler. maps every exit with its failure category, status, severity, and log line before code, and checks that a dev can find each failure from one id. |
 | [`/arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
 | [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want reviewers with different lenses to try to break it, keeping only findings a run proves. |
