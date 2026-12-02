@@ -20,8 +20,11 @@
 
 ## Next
 - [x] `/zeph:doc`: RFC, architecture, runbook; publishing per `~/.config/zeph/docs.md`
+- [x] PR style: repo template first, house format and forges in `~/.config/zeph/pr.md`;
+      review comments and replies in `skills/pilot/references/review-comments.md`
 
 ## Later
 - [ ] Merge `~/.claude` rules, skills and hooks in; drop what overlaps
 - [ ] `skills/pilot/scripts/worktree-audit.sh` reads only the Cursor transcripts path
 - [ ] Codex as a third harness column, if wanted
+- [ ] Bitbucket support in watch-pr; reviewer-mode re-review on each push

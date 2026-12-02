@@ -1,0 +1,33 @@
+# Review comments
+
+Use this reference when you post a review comment or answer one: the Babysit playbook (`../playbooks/babysit.md`) on your own PR, or a review of someone else's. Read `~/.config/zeph/pr.md` if it exists. Its rules override this file.
+
+## Posting
+
+- Post only defects shown with an input and the wrong output, from the code, a run or a repro. Give unverified risks to the operator, labelled.
+- Comment on in-diff content. Skip meta points: doc overlap, a description mismatch, a missing README link.
+- One point per comment. Anchor it to the exact line range it covers, never one line for a range-sized point.
+- Put a fix that fits the range in a suggestion block. Its lines must be added or context lines in the diff. Name any import or constant it needs outside the range.
+- Start a defect with `Fix:` and a style point with `Nit:`. A question takes no prefix.
+- Write one or two short sentences: the failure in plain words, then the change. No praise, no restated diff.
+
+## Replying
+
+- Re-fetch every thread right before you reply. A thread the operator already answered is covered.
+- Start each reply with one tag, then one or two sentences. A comment with two points gets one tagged line per point.
+
+| Tag | Use when |
+| --- | --- |
+| `Applied:` | Changed as suggested. Cite the commit. |
+| `Adapted:` | Fixed another way. Say how and cite the commit. |
+| `Deferred:` | Agreed, but out of this PR's contract. Name the one follow-up. |
+| `Declined:` | Not changing it. Give the reason in one sentence. |
+| `Answered:` | A question, or no change needed. The answer itself. |
+
+- On a review summary, reply once with the commit and the tag counts.
+- On your own PR, resolve the threads you addressed and react with a thumbs-up to each top-level comment once it is handled. On someone else's PR, never resolve a thread.
+
+## Rounds
+
+- Batch a round's fixes and push once. Every push resets approvals and restarts the checks a reviewer is waiting on.
+- Keep the PR's contract fixed. An edge case outside it gets `Deferred:`.

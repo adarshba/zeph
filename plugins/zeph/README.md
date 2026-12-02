@@ -67,7 +67,7 @@ morning.
 | [visual parity](./skills/pilot/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
 | [authoring a skill](./skills/pilot/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md. |
 | [eval](./skills/pilot/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/pilot/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
+| [babysit](./skills/pilot/playbooks/babysit.md) | zeph's pr watcher. drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
 | [shipping](./skills/pilot/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
 | [autonomous run](./skills/pilot/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
 | [autopilot-full](./skills/pilot/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. a swarm verifies each code-ready head, and every later change to the patch gets a fresh check. |
@@ -76,7 +76,7 @@ morning.
 | [pause safely](./skills/pilot/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
 | [multi-phase plan](./skills/pilot/playbooks/multi-phase-plan.md) | work that spans phases or stacked PRs. |
 | [worktree cleanup](./skills/pilot/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
-| [opening a pr](./skills/pilot/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
+| [opening a pr](./skills/pilot/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title, and the repo's pr template or a briefing-style body. invoked at the end of every other playbook. |
 
 </details>
 
@@ -251,7 +251,6 @@ a few things `pilot` references but doesn't bundle:
 
 - the cleanup pass before a commit.
 - the app-driving skill, for clis, tuis, browsers, electron, and web.
-- a pr watcher. inside `pilot`, pr-status requests go to the [babysit playbook](./skills/pilot/playbooks/babysit.md) instead.
 
 the [harness map](./docs/harness.md) names where each one comes from in your harness. install those alongside zeph if you want the full set.
 

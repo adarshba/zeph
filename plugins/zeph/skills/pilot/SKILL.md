@@ -27,7 +27,7 @@ The remaining triggers live only here:
 - Shipping UI / IDE / CLI → the app-driving skill.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not the harness's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
-- Bot review comments → judge each on its merits.
+- Bot review comments → judge each on its merits. Posting or answering any review comment → `references/review-comments.md`.
 - Long or unattended work → **show-me-your-work**.
 
 ## Principles
