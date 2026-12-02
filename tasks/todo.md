@@ -28,9 +28,15 @@
 - [x] `worktree-audit.sh` scans Claude Code transcripts as well as Cursor's (PR #10)
 - [x] Publish-ready: employer deny list in `~/.config/zeph/deny.txt`, install docs, manifest
       homepage and repository, 0.16.0, `skills.sh.json` for benny
-- [ ] Make the repo public (pending the user's history decision)
+- [x] Make the repo public (public since 2026-12-02, scrubbed history)
+- [x] Parity with the local setup: benny gains the production rules and the rest of the old RCA method; secrets
+      and background-command rules in `worker.md`; CI currency checks in Opening a PR; Babysit `review` mode and
+      `scripts/watch-bitbucket.sh`; author-round rules in `references/review-comments.md`
 
 ## Later
-- [ ] Merge the remaining `~/.claude` rules (shell, review, svelte) and hooks; drop what overlaps
+- [ ] Svelte rules (autofixer MCP, no `:global`): a single-stack skill, like typescript-best-practices; add only if
+      a second user wants it. The stack-neutral CSS rules went into `ui`
+- [ ] Hooks (comment guard, API failure guard): not portable as skills; decide on a hooks folder per harness
+- [ ] Shell and review rules still local: secret-safe piping, endpoint-security tradecraft, zsh traps, Playwright
+      reporter; the pre-push adversarial review, caller-side pass and Decisions note
 - [ ] Codex as a third harness column, if wanted
-- [ ] Bitbucket support in watch-pr; reviewer-mode re-review on each push

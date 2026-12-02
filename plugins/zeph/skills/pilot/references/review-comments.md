@@ -31,3 +31,6 @@ Use this reference when you post a review comment or answer one: the Babysit pla
 
 - Batch a round's fixes and push once. Every push resets approvals and restarts the checks a reviewer is waiting on.
 - Keep the PR's contract fixed. An edge case outside it gets `Deferred:`.
+- Give each applied fix a test that failed before it. Map every symptom a reviewer names to a passing test, test every error branch the dependency can produce, and sweep the whole diff for the same class of gap.
+- Leave a design choice, a disagreement, or a reviewer reopening a point settled last round unanswered, and list it for the operator in your report. When fixes keep producing new findings, propose the one rule that ends the churn instead of patching another case.
+- Update the PR description when a round changes behavior.
