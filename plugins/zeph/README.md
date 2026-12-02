@@ -151,6 +151,31 @@ a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so 
 
 </details>
 
+### companion skills
+
+zeph ships no design skills. [`/pilot`](./skills/pilot/SKILL.md) routes ui work to three upstream ones when they're installed, and names the one to install when they aren't:
+
+| skill | from | use it when |
+|---|---|---|
+| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) | you're designing or restyling a ui. |
+| `web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | you want a ui or accessibility review. |
+| `vercel-composition-patterns` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | you're shaping a react component's api. |
+
+in claude code, `frontend-design` is also a plugin in the official marketplace:
+
+```bash
+/plugin install frontend-design@claude-plugins-official
+```
+
+from a shell, that's `claude plugin install frontend-design@claude-plugins-official`. in any agent harness, install all three with the [skills cli](https://github.com/vercel-labs/skills):
+
+```bash
+npx skills add anthropics/skills --skill frontend-design
+npx skills add vercel-labs/agent-skills --skill web-design-guidelines --skill vercel-composition-patterns
+```
+
+they're maintained upstream under their own licenses, and zeph copies nothing from them.
+
 
 
 ### examples
