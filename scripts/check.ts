@@ -42,7 +42,14 @@ const failure = async (cmd: string[], cwd = root) => {
   return code === 0 ? [] : [`${cmd.join(" ")} exited ${code}`, ...output.trim().split("\n").slice(-15)];
 };
 
-const skills = readdirSync(join(plugin, "skills"));
+const manifest: unknown = JSON.parse(readFileSync(join(plugin, ".claude-plugin/plugin.json"), "utf8"));
+const skillFolders =
+  manifest && typeof manifest === "object" && "skills" in manifest && Array.isArray(manifest.skills)
+    ? manifest.skills.filter((folder): folder is string => typeof folder === "string")
+    : ["./skills/"];
+const skills = skillFolders.flatMap((folder) =>
+  readdirSync(join(plugin, folder)).map((skill) => ({ skill, path: join(plugin, folder, skill, "SKILL.md") })),
+);
 
 const gates: Gate[] = [
   { name: "marketplace manifest", run: () => failure(["claude", "plugin", "validate", root]) },
@@ -55,8 +62,7 @@ const gates: Gate[] = [
   {
     name: "skill frontmatter",
     run: () =>
-      skills.flatMap((skill) => {
-        const path = join(plugin, "skills", skill, "SKILL.md");
+      skills.flatMap(({ skill, path }) => {
         if (!existsSync(path)) return [`${skill}: no SKILL.md`];
         const head = readFileSync(path, "utf8").split("---")[1] ?? "";
         const name = head.match(/^name:\s*(.+)$/m)?.[1]?.trim();

@@ -15,5 +15,9 @@
     "agent-style",
     "subagents",
     "unslop"
+  ],
+  "skills": [
+    "./skills/",
+    "./automations/benny/skills/"
   ]
 }

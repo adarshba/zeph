@@ -1,23 +1,17 @@
 # benny
 
-benny gives you two cursor automations for slack issue reports. one triages each report. the other reproduces confirmed bugs and may prepare a small draft fix.
+benny triages production alerts. it investigates each alert read-only, finds the layer and the cause behind the number, and posts one verdict in the alert's thread. when an incident needs a write-up, it drafts the full rca with five whys and corrections.
 
-the files in this directory are dormant setup and automation sources. they do not appear as slash skills.
+| skill | use it when |
+|---|---|
+| [`/benny`](./skills/benny/SKILL.md) | an alert fired. one thread-only verdict tagged `[noise]`, `[abuse]`, `[app bug]` or `[infra]`. |
+| [`/benny-incident`](./skills/benny-incident/SKILL.md) | an incident needs its rca document. |
+| [`/setup-benny`](./skills/setup-benny/SKILL.md) | first run, or your environment changed. writes `~/.config/zeph/benny.md` and can schedule unattended triage. |
 
 ## set it up
 
-1. point cursor at [`FOR_AGENTS.md`](./FOR_AGENTS.md) and name the target repository.
-2. let setup merge this whole directory into the target at `.cursor/automations/benny/`. it must preserve destination-only files and review conflicts instead of overwriting local edits.
-3. let setup enable zeph in the target repository's `.cursor/settings.json` for shared dependencies:
+1. run `/setup-benny`. it asks about your alert channel, topology, data sources and known patterns, and writes `~/.config/zeph/benny.md` from [`environment.example.md`](./templates/environment.example.md).
+2. it dry-runs `/benny` on your latest alert, posting nothing, so you can check the verdict.
+3. optionally, let it schedule unattended triage with [`triage-prompt.md`](./templates/triage-prompt.md).
 
-```json
-{
-	"plugins": {
-		"zeph": { "enabled": true }
-	}
-}
-```
-
-4. keep user-owned configuration outside the copied pack, for example in `.cursor/benny/`. adapt [`configuration.example.yaml`](./templates/configuration.example.yaml) and [`feature-map.example.md`](./skills/reproduce-and-fix-issues/references/feature-map.example.md).
-5. commit `.cursor/settings.json`, `.cursor/automations/benny/`, and any secret-free configuration before enabling either automation.
-6. review each new automation draft or update existing automations in their editors. then send a harmless test report and verify every source-channel post stays in the original thread.
+the environment file names real systems, so it stays outside every repository.
