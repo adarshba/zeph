@@ -1,0 +1,14 @@
+{
+  "name": "zeph",
+  "owner": {
+    "name": "adarsh.ba"
+  },
+  "plugins": [
+    {
+      "name": "zeph",
+      "source": "./plugins/zeph",
+      "description": "if you want to go fast, go deep first. zeph helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence."
+    }
+  ],
+  "description": "Personal Claude Code toolkit"
+}
