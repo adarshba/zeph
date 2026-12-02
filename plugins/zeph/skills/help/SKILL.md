@@ -100,6 +100,7 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
 | Find their way around zeph | `/help` |
+| Design or restyle a UI, review one for UI or accessibility issues, or shape a React component's API | `frontend-design`, `web-design-guidelines`, or `vercel-composition-patterns`. These ship outside zeph; the [README's companion skills](../../README.md#companion-skills) has the install commands |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
 
