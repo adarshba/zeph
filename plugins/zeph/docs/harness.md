@@ -33,8 +33,6 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | Term in skills | Claude Code | Cursor |
 | --- | --- | --- |
 | `<model> <effort>`, such as `opus high` | `model: "opus"`, `effort: "high"`. `model` takes `opus`, `sonnet`, `haiku`, `fable`. | `claude-<model>-<version>-<effort>`, with `-fast` on Opus 5.5: `opus high` is `claude-opus-5-5-high-fast` |
-| another vendor's model | Omit `model` so the seat runs on the session model, and say so. | `gemini-4-neon-<effort>` |
-| `other-vendor <effort>`, another vendor's model in the models rule | None. The `Agent` tool lists only Claude models, so setup-zeph writes `inherit-parent` in this seat. | `gemini-4-neon-<effort>` |
 | `inherit-parent`, `auto` | Omit `model`. | Omit `model` and spawn a general-purpose subagent. |
 | the models rule | `~/.claude/rules/zeph-models.md`. Every new session loads it, so its role lines are already in context. If not, read it. A missing file or line means the skill's default. | `~/.cursor/rules/zeph-models.mdc`, with `alwaysApply: true` frontmatter |
 
@@ -48,7 +46,6 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | always-on project rules | `CLAUDE.md`, or `AGENTS.md` when there is no `CLAUDE.md` | `.cursor/rules/*.mdc` with `alwaysApply: true` |
 | session transcripts | `~/.claude/projects/<slug>/<session>.jsonl`. The slug is the workspace path with each `/` and `.` changed to `-`. The newest `.jsonl` is the current session; `<session>/subagents/` holds its subagents. Read only this workspace's folder. | `~/.cursor/projects/<slug>/agent-transcripts/` |
 | a worktree folder | `.claude/worktrees/` | `.cursor/worktrees/` |
-| the harness app's data folder | | `~/Library/Application Support/Cursor` |
 
 ## Features
 
@@ -57,14 +54,10 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | the loop command (re-check on a timer or event) | `/loop` | `/loop` |
 | the scheduler (unattended, recurring runs) | `/schedule`. It runs in the cloud and cannot read local files. | Cursor Automations |
 | a local poll (recurring runs on this machine) | `/loop <interval>` in a session left open | Cursor Automations, or `/loop` |
-| a persistent mode (keep a skill on every turn) | | a Custom Mode: Option+Enter on Mac or Alt+Enter on Windows when picking the skill, or Use as Mode from the skill entry |
 | plan mode | plan mode | Plan Mode |
-| a project worker (a chat inside a coordinating project) | | a worker in a Cursor Project |
-| routine tools: `update_state` routines, routine wakes and webhooks, `SendToUser` secret requests | | Cursor Automations routines. The agent's details open from the chat header or with Cmd+Shift+I; the webhook URL looks like `https://api2.cursor.sh/automations/webhook/<id>`. |
 | remote agents | `isolation: "remote"`, where the session offers it | cloud agents |
 | the cleanup pass before a commit | `/simplify` | `/deslop` from the `cursor-team-kit` plugin |
 | the app-driving skill | `/run` | `control-ui` or `control-cli` from `cursor-team-kit` |
-| the skill-authoring guide | | `create-skill` |
 | review bots | Bot comments on a PR, such as Bugbot's, are ordinary review threads. Skip a step that starts or configures a bot that the PR doesn't have. | Bugbot |
 
 ## setup-zeph

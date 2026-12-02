@@ -2,7 +2,7 @@
 
 **You own the skill's voice.**
 
-1. Use the skill-authoring guide.
+1. Write `SKILL.md` with `name` (the folder name) and a one-line `description` that says when to use it. Keep the body short; move detail into files beside it.
 2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
 3. Test cases if structural. Skip if subjective.
 4. Run **Opening a PR**.

@@ -60,6 +60,6 @@ Pick something real but small, and describe it the way you'd describe it to a co
 
 Watch the todo list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. To keep `/pilot` on for the whole chat, start it as a persistent mode where your harness has one. A persistent mode stays in context on every turn until you exit it. A plain invocation attaches the skill to one message, and it fades as the chat moves on.
+From here you can type normal follow-ups. `/pilot` attaches the skill to one message, and it fades as the chat moves on, so start each new task with it.
 
 Next: [Route work through `/pilot`](./02-pilot.md).

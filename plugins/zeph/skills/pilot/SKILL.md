@@ -19,7 +19,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a subagent or a project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `pilot-agent`.
+- Starting any subagent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `pilot-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -91,13 +91,13 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 - Code, prose, and judgment: `opus high`.
 - Trivial mechanical edits: `opus high`.
-- Diverse review and design panels: two runners on `opus high` and one on another vendor's model at `high`. Give seats on the same model different lenses, such as correctness, simplicity and failure modes.
+- Diverse review and design panels: three runners on `opus high`, each with a different lens, such as correctness, simplicity and failure modes.
 
 **Fable runs only when the user names it for this task.** Difficulty alone never qualifies.
 
-**Match the level to the job.** Start from the role's line or default; the `/setup-zeph` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `opus high` by default. A seat on another vendor's model runs at `high` unless its line names another level. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then omit `model`. Say so.
+**Match the level to the job.** Start from the role's line or default; the `/setup-zeph` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `opus high` by default. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then omit `model`. Say so.
 
-You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
+You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt in a fresh subagent with a different lens.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 

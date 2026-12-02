@@ -16,7 +16,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in the models rule, by default `opus high` twice and another vendor's model at `high`. Give runners on the same model different lenses. An `auto` or `inherit-parent` entry is the parent model, so omit `model` and spawn a general-purpose subagent. If the spawn rejects a model, use the nearest valid model of the same family or drop the seat, keep at least two runners, and say so. The families are `fable`, the other Claude models, and each other vendor's models. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **pilot** skill.
+3. Pick the runners from the `arena runners` line in the models rule, by default `opus high` three times. Give each runner a different lens. An `auto` or `inherit-parent` entry is the parent model, so omit `model` and spawn a general-purpose subagent. If the spawn rejects a model, use the nearest valid model of the same family or drop the seat, keep at least two runners, and say so. The families are `fable` and the other Claude models. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **pilot** skill.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -27,7 +27,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one judge as a read-only subagent from the `arena cross-judge pool` line in the models rule, by default another vendor's model at `high`, then `opus high`. The judge is never from the parent's vendor, and Fable counts as Claude for that check, so use the first entry from another vendor. An `auto` or `inherit-parent` entry is the parent model. If you do not know the parent's model, use the first real model and say that the vendor check did not run. If the spawn rejects a model, use the nearest valid model of the same family, then the next such entry, or skip the judge, and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
+After all Phase B candidates complete, spawn one judge as a read-only subagent from the `arena cross-judge pool` line in the models rule, by default `opus high`. The judge saw none of the candidates being written, and its brief names no runner. An `auto` or `inherit-parent` entry is the parent model. If the spawn rejects a model, use the nearest valid model of the same family, then the next such entry, or skip the judge, and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 

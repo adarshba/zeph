@@ -51,11 +51,10 @@ zeph works in any agent harness. Skills use neutral terms, and the [harness map]
 
 `/pilot` matches the task to a playbook, copies the playbook's steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-pilot.md) has examples.
 
-Whether `/pilot` stays on depends on how the user starts it:
+`/pilot` stays on for one task:
 
-- Enter on `/pilot` attaches the skill to one message. It fades as the chat moves on.
-- Making it a persistent mode, in a harness that has one, keeps it on. The harness map says how. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
-- The harness's docs say where persistent modes run. Elsewhere, start each new task with `/pilot`.
+- `/pilot` attaches the skill to one message. It fades as the chat moves on.
+- Start each new task with `/pilot` to keep it on.
 
 Link the harness's skills docs when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `/pilot` already uses the delegate agent for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it as the delegate agent.
 
@@ -79,7 +78,7 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
 | Run parallel checks over slices, or race workers, as isolated subagents | [`/swarm`](../swarm/SKILL.md) |
-| Have different models review a diff and try to break it | [`/interrogate`](../interrogate/SKILL.md) |
+| Have reviewers with different lenses try to break a diff | [`/interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
@@ -98,7 +97,6 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Turn their own working habits into a personal mode skill | [`/automate-me`](../automate-me/SKILL.md) |
 | Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
-| Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
 | Find their way around zeph | `/help` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
@@ -114,7 +112,7 @@ Close calls:
 Not in zeph:
 
 - The cleanup pass before a commit and the app-driving skill ship outside zeph. The harness map names them.
-- The loop command and the skill-authoring guide come from the harness, where it has them. The harness map says which.
+- The loop command comes from the harness. The harness map names it.
 - zeph has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles
@@ -138,7 +136,7 @@ Principles are one-rule skills that `/pilot` reads and cites in its replies. The
 
 | Symptom | Fix |
 |---|---|
-| The mode stopped applying after a few turns | It was started with Enter. Start it as a persistent mode, or start each task with `/pilot`. |
+| The mode stopped applying after a few turns | Start each task with `/pilot`. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | The rule from `/setup-zeph` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |

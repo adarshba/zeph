@@ -4,7 +4,7 @@ if you want to go fast, go deep first. zeph is a personal toolkit of agent skill
 
 **fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can parallelize with confidence. start multiple agents with `/pilot` and trust that they'll apply rigorous engineering principles to their work.
 
-**any model.** every frontier model has its strengths and weaknesses. several skills use multi-model workflows to take advantage of each one.
+**any model.** you pick the model for each role, and review panels give each seat a different lens.
 
 ## install
 
@@ -28,7 +28,7 @@ two steps:
 
 new here? the [zeph guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/help`](./skills/help/SKILL.md).
 
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus at high effort, and no role runs above xhigh. fable runs only when you name it. the default panel is two opus seats with different lenses plus one model from another vendor where your harness has one. [`/setup-zeph`](./skills/setup-zeph/SKILL.md) changes any of it.
+that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus at high effort, and no role runs above xhigh. fable runs only when you name it. the default panel is three opus seats with different lenses. [`/setup-zeph`](./skills/setup-zeph/SKILL.md) changes any of it.
 
 ## usage
 
@@ -90,7 +90,7 @@ when invoked it:
 
 the full rules and playbooks live in [`skills/pilot/SKILL.md`](./skills/pilot/SKILL.md).
 
-to keep [`/pilot`](./skills/pilot/SKILL.md) on across turns, start it as a persistent mode where your harness has one. it stays in context every turn until you exit the mode. a plain invocation attaches it to one message only.
+a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so start each new task with it.
 
 [`/pilot`](./skills/pilot/SKILL.md) works extremely well with the loop command. you can make your harness work for many hours without sacrificing rigor.
 
@@ -126,9 +126,8 @@ to keep [`/pilot`](./skills/pilot/SKILL.md) on across turns, start it as a persi
 | [`/architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
 | [`/arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
 | [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
-| [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
+| [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want reviewers with different lenses to try to break it, keeping only findings a run proves. |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
-| [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
 | [`/setup-zeph`](./skills/setup-zeph/SKILL.md) | you want to pick which models zeph uses per role. detects your models and writes a config rule. |
 | [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
 | [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
@@ -251,7 +250,7 @@ a few things `pilot` references but doesn't bundle:
 
 - the cleanup pass before a commit.
 - the app-driving skill, for clis, tuis, browsers, electron, and web.
-- the skill-authoring guide. some harnesses also ship a built-in pr watcher. inside `pilot`, pr-status requests go to the [babysit playbook](./skills/pilot/playbooks/babysit.md) instead.
+- a pr watcher. inside `pilot`, pr-status requests go to the [babysit playbook](./skills/pilot/playbooks/babysit.md) instead.
 
 the [harness map](./docs/harness.md) names where each one comes from in your harness. install those alongside zeph if you want the full set.
 
