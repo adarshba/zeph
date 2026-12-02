@@ -1,23 +1,39 @@
 # zeph
 
-if you want to go fast, go deep first. zeph is a personal toolkit of agent skills that write less, but higher quality code.
+[![check](https://github.com/adarshba/zeph/actions/workflows/check.yml/badge.svg)](https://github.com/adarshba/zeph/actions/workflows/check.yml)
 
-**fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can parallelize with confidence. start multiple agents with `/pilot` and trust that they'll apply rigorous engineering principles to their work.
+if you want to go fast, go deep first. zeph is one skill set for claude code, codex and any other agent harness. a router, [`/pilot`](./skills/pilot/SKILL.md), picks a playbook for your task, and every change gets proven before it's called done.
 
-**any model.** you pick the model for each role, and review panels give each seat a different lens.
+a few skills you won't find elsewhere:
+
+- [`/benny`](./automations/benny/README.md) triages a production alert and writes the rca.
+- [`/failure-map`](./skills/failure-map/SKILL.md) maps every exit of an endpoint, with its status, severity and log line, before you write it.
+- [`/ui`](./skills/ui/SKILL.md) builds or restyles a ui, then reviews it against interface guidelines.
+- [`/doc`](./skills/doc/SKILL.md) writes rfcs, design docs and runbooks with every claim traced to the code.
+- [`/interrogate`](./skills/interrogate/SKILL.md) sends reviewers with different lenses to break a diff.
 
 ## install
 
-in claude code, from a checkout of the zeph repository:
+claude code:
 
 ```bash
-/plugin marketplace add <path to the zeph repository>
-/plugin install zeph@zeph
+claude plugin marketplace add adarshba/zeph
+claude plugin install zeph@zeph
+```
+
+codex and other agents, skills only:
+
+```bash
+npx skills add adarshba/zeph
 ```
 
 claude code installs a cached copy, so after you change zeph, run `claude plugin update zeph@zeph` and start a new session.
 
-zeph works in any agent harness. skills use neutral terms, and the [harness map](./docs/harness.md) translates each one for every supported harness. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
+skills use neutral terms, and the [harness map](./docs/harness.md) translates each one for every supported harness. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
+
+**fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can parallelize with confidence. start multiple agents with `/pilot` and trust that they'll apply rigorous engineering principles to their work.
+
+**any model.** you pick the model for each role, and review panels give each seat a different lens.
 
 ## get started
 
@@ -281,3 +297,5 @@ when a default changes, a rule written before the change still pins the old valu
 ## license
 
 MIT
+
+Built on [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT).
