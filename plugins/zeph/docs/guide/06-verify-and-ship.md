@@ -131,7 +131,7 @@ A counterexample in model terms convinces you. The PM or designer who owns the b
 /pilot open the pr. small ordered commits, evidence in the description.
 ```
 
-The [Opening a PR playbook](../../skills/pilot/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, fills the repository's PR template as the body, or the house format from `~/.config/zeph/pr.md`, or a one-minute briefing, and opens the PR ready. Stacked follow-ups beat a growing branch.
+The [Opening a PR playbook](../../skills/pilot/playbooks/opening-a-pr.md) works in your checkout as it is, creates a branch only when you named one, rebases the work into small landable commits, cleans the diff, fills the repository's PR template as the body, or the house format from `~/.config/zeph/pr.md`, or a one-minute briefing, and opens the PR ready. Stacked follow-ups beat a growing branch.
 
 ## Drive the PR to merge-ready with Babysit
 

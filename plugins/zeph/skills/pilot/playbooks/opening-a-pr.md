@@ -4,7 +4,7 @@ Invoked at the end of every other playbook.
 
 Read `~/.config/zeph/pr.md` if it exists. Its rules override this file.
 
-Work from a git worktree off trunk, and keep unrelated work out of it. Rebase into small, landable commits. Run the cleanup pass over the diff before commit.
+Work in the checkout as it is, and keep unrelated work out of the PR. Create a PR branch only when the user asked for a PR and named the branch or authorized branches for the task; otherwise ask for the name. A worktree the harness creates to isolate a subagent is fine. Rebase into small, landable commits. Run the cleanup pass over the diff before commit.
 
 Title: `type(scope): subject`, naming a real symbol when one carries the change.
 

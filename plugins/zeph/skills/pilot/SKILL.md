@@ -82,6 +82,10 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 
+**The user's always-on rules win.** The harness's always-on project and user rules override these defaults. Where they say to propose a non-trivial edit and wait for confirmation, propose and wait.
+
+**Checkout safety.** The checkout rules in [`worker.md`](worker.md) bind this chat too.
+
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
 ## Subagents

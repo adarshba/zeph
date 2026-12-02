@@ -44,6 +44,7 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | the user skills folder | `~/.claude/skills/` | `~/.cursor/skills/` |
 | the plugins folder, the plugin manifest | `~/.claude/plugins/`, `.claude-plugin/plugin.json` | `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` |
 | always-on project rules | `CLAUDE.md`, or `AGENTS.md` when there is no `CLAUDE.md` | `.cursor/rules/*.mdc` with `alwaysApply: true` |
+| always-on user rules | `~/.claude/CLAUDE.md`, and `~/.claude/rules/*.md` without `paths` frontmatter; both load at launch. A rule with `paths` loads only when the agent works with matching files. | User Rules in **Customize → Rules** |
 | session transcripts | `~/.claude/projects/<slug>/<session>.jsonl`. The slug is the workspace path with each `/` and `.` changed to `-`. The newest `.jsonl` is the current session; `<session>/subagents/` holds its subagents. Read only this workspace's folder. | `~/.cursor/projects/<slug>/agent-transcripts/` |
 | a worktree folder | `.claude/worktrees/` | `.cursor/worktrees/` |
 

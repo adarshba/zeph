@@ -27,5 +27,10 @@ Apply the **type-system-discipline** principle skill first.
 | Object args | Pass objects, not positional, so argument order is self-documenting. Skip on hot paths (per-frame render, tokenizers, parsers). |
 | Real tests | Don't mock what you can run. Prefer the framework's real test primitives with leak/disposable checks, and verify UI in a running build. Mock only what you can't run locally. |
 | Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. |
+| LSP before grep | Find meaning with go-to-definition, find-references, and hover before grep or docs. A symbol's type and call sites are the spec; a comment is a claim. |
+| Callers in the same edit | Before changing a signature, list every caller from find-references and change them all in the same edit. |
+| Done means `tsc` | `tsc --noEmit`, or the framework's checker, shows no errors in the touched files. A passing text-reading harness is not type evidence. |
+| Runtime imports | A value import must exist in the package's runtime build, not only its `.d.ts`. Prove a new one with `node --input-type=module -e "import { X } from 'pkg'"`. |
+| No JSDoc by default | Names and types carry the contract. The exception is a library's public exports when the repository publishes API docs from them; there JSDoc says what the type can't, such as units, limits, side effects, and failure modes. |
 
 Examples: `references/patterns.md`.

@@ -120,7 +120,7 @@ When the work has to stay local, ask for a worktree up front:
 /pilot new task. branch off <base> in a fresh worktree, then port the parser change there.
 ```
 
-Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. The [Opening a PR playbook](../../skills/pilot/playbooks/opening-a-pr.md) already works from a worktree for code changes, so mostly you only say this when a specific base or location matters.
+Each task in its own branch and worktree means no agent stomps another's files. Worktrees cost disk and machine resources, so a laptop runs only a handful at once. The [Opening a PR playbook](../../skills/pilot/playbooks/opening-a-pr.md) works in your checkout as it is and creates a branch only when you name one, so say so when a task needs its own worktree or base.
 
 Worktrees accumulate. When disk gets tight, ask:
 
