@@ -108,6 +108,22 @@ const gates: Gate[] = [
         ),
       ),
   },
+  {
+    name: "third-party notices",
+    run: () => {
+      const listing = text.find(({ file }) => file === join(root, "THIRD_PARTY.md"))?.body ?? "";
+      const rows = [...listing.matchAll(/^\| `([^`]+)` \|.*\| `([0-9a-f]{40})` \|.*\| `([^`]+)` \|$/gm)];
+      if (!rows.length) return ["THIRD_PARTY.md lists no files"];
+      return rows.flatMap(([, path = "", commit = "", notice = ""]) => {
+        const file = join(root, path);
+        if (!existsSync(file)) return [`${path}: missing`];
+        return [
+          ...(readFileSync(file, "utf8").includes(commit) ? [] : [`${path}: no header naming ${commit}`]),
+          ...(existsSync(join(root, notice)) ? [] : [`${path}: notice ${notice} missing`]),
+        ];
+      });
+    },
+  },
 ];
 
 const fullGates: Gate[] = [

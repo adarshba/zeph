@@ -148,33 +148,17 @@ a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so 
 | [`/bro`](./skills/bro/SKILL.md) | you want the last message restated in plain human language, no jargon. |
 | [`/technical-writing`](./skills/technical-writing/SKILL.md) | layered prose standard (Diátaxis + Google developer style + STE + Global English) for docs, readmes, PR descriptions, commit messages. |
 | [`/doc`](./skills/doc/SKILL.md) | you need a whole rfc, design doc, architecture write-up, or runbook. traces every claim to the code, draws one diagram, settles each open question, and has a fresh reviewer check the claims. |
+| [`/ui`](./skills/ui/SKILL.md) | you're building or restyling a ui and want a deliberate visual direction, or want a ui or accessibility review. reports `file:line` findings against interface guidelines. |
 
 </details>
 
 ### companion skills
 
-zeph ships no design skills. [`/pilot`](./skills/pilot/SKILL.md) routes ui work to three upstream ones when they're installed, and names the one to install when they aren't:
-
-| skill | from | use it when |
-|---|---|---|
-| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) | you're designing or restyling a ui. |
-| `web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | you want a ui or accessibility review. |
-| `vercel-composition-patterns` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | you're shaping a react component's api. |
-
-in claude code, `frontend-design` is also a plugin in the official marketplace:
+[`/pilot`](./skills/pilot/SKILL.md) routes react component api design to `vercel-composition-patterns` from [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) when it's installed, and names it when it isn't. install it with the [skills cli](https://github.com/vercel-labs/skills):
 
 ```bash
-/plugin install frontend-design@claude-plugins-official
+npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns
 ```
-
-from a shell, that's `claude plugin install frontend-design@claude-plugins-official`. in any agent harness, install all three with the [skills cli](https://github.com/vercel-labs/skills):
-
-```bash
-npx skills add anthropics/skills --skill frontend-design
-npx skills add vercel-labs/agent-skills --skill web-design-guidelines --skill vercel-composition-patterns
-```
-
-they're maintained upstream under their own licenses, and zeph copies nothing from them.
 
 
 

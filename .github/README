@@ -49,6 +49,7 @@ Skills
   arena, swarm   parallel attempts at one thing; parallel workers on slices
   failure-map    every exit of an endpoint, its status, severity and log line
   doc            RFCs, design docs and runbooks traced to the code
+  ui             build or restyle a UI, then review it against guidelines
   tdd            failing test first, then the fix
   unslop         strip AI tells from writing
   benny          production alert triage and incident RCA
