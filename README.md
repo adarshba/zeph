@@ -4,6 +4,10 @@
 
 One skill set for Claude Code, Codex and Cursor. A router, `/zeph:pilot`, picks a playbook for your task, and every change gets proven before it's called done.
 
+![zeph's pilot fixing a failing test](docs/demo.gif)
+
+A real run: pilot picks the bug-fix playbook, fixes an off-by-one, tests go 2/3 → 3/3.
+
 A few skills you won't find elsewhere:
 
 - [`benny`](plugins/zeph/automations/benny/README.md) triages a production alert and writes the RCA.
