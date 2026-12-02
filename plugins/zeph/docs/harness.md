@@ -53,6 +53,8 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | Term in skills | Claude Code | Cursor |
 | --- | --- | --- |
 | the loop command (re-check on a timer or event) | `/loop` | `/loop` |
+| a background command (a shell command that keeps running while you work) | `Bash` with `run_in_background: true`; you are notified when it exits | a background terminal command |
+| an event stream (a background command that wakes you on each line it prints) | `Monitor` with a long timeout; when it expires, re-arm the same command | a background terminal command; read its new output each turn |
 | the scheduler (unattended, recurring runs) | `/schedule`. It runs in the cloud and cannot read local files. | Cursor Automations |
 | a local poll (recurring runs on this machine) | `/loop <interval>` in a session left open | Cursor Automations, or `/loop` |
 | plan mode | plan mode | Plan Mode |

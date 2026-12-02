@@ -47,6 +47,7 @@ Work a similar prompt in your head. Any part of the plan you would have reached 
 - **Restraint.** Spend boldness in one place, keep the rest quiet, and remove one accessory before you finish.
 - **Quality floor, unannounced:** responsive to mobile, visible keyboard focus, reduced motion respected, accessible contrast, a harmonious palette.
 - **CSS specificity.** Watch type selectors and element selectors cancelling each other, especially section padding and margins.
+- **An existing codebase.** Reuse its component recipe or global class for the surface first, and add local styles only for the real layout delta. Colour comes from its semantic theme tokens, never a raw palette token in a component. Read a spacing or size token's definition before using it; never infer pixels from its name.
 
 ### 5. Write the words
 

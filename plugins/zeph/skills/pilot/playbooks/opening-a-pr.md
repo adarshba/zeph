@@ -4,7 +4,7 @@ Invoked at the end of every other playbook.
 
 Read `~/.config/zeph/pr.md` if it exists. Its rules override this file.
 
-Work in the checkout as it is, and keep unrelated work out of the PR. Create a PR branch only when the user asked for a PR and named the branch or authorized branches for the task; otherwise ask for the name. A worktree the harness creates to isolate a subagent is fine. Rebase into small, landable commits. Run the cleanup pass over the diff before commit.
+Work in the checkout as it is, and keep unrelated work out of the PR. Create a PR branch only when the user asked for a PR and named the branch or authorized branches for the task; otherwise ask for the name. A worktree the harness creates to isolate a subagent is fine. Rebase into small, landable commits. Run the cleanup pass over the diff before commit. Before any push, run every CI currency check locally (`rg -n "git (status --porcelain|diff --exit-code)"` over the CI config, such as `.github/workflows`, `bitbucket-pipelines.yml` or a `Jenkinsfile`) and regenerate each committed artifact the diff touches.
 
 Title: `type(scope): subject`, naming a real symbol when one carries the change.
 
