@@ -19,11 +19,23 @@ const text = files
   .map((file) => ({ file, body: readFileSync(file, "utf8") }));
 const markdown = text.filter(({ file }) => file.endsWith(".md"));
 
-const grep = (pattern: RegExp, scope = text) =>
+const creditLine = "Built on [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT).";
+const credit = new Set([
+  `README.md:${creditLine}`,
+  `plugins/zeph/README.md:${creditLine}`,
+  ".github/README:Built on pstack by Lauren Tan (MIT):",
+  ".github/README:https://github.com/cursor/plugins/tree/main/pstack",
+]);
+
+const grep = (pattern: RegExp, scope = text, allowed = new Set<string>()) =>
   scope.flatMap(({ file, body }) =>
     body
       .split("\n")
-      .flatMap((line, index) => (pattern.test(line) ? [`${relative(root, file)}:${index + 1}: ${line.trim().slice(0, 120)}`] : [])),
+      .flatMap((line, index) =>
+        pattern.test(line) && !allowed.has(`${relative(root, file)}:${line}`)
+          ? [`${relative(root, file)}:${index + 1}: ${line.trim().slice(0, 120)}`]
+          : [],
+      ),
   );
 
 const exec = async (cmd: string[], cwd = root, env: Record<string, string> = {}) => {
@@ -71,7 +83,7 @@ const linkTargets = (body: string) =>
 const gates: Gate[] = [
   { name: "marketplace manifest", run: () => failure(["claude", "plugin", "validate", root]) },
   { name: "plugin manifest", run: () => failure(["claude", "plugin", "validate", plugin]) },
-  { name: "no upstream names", run: () => grep(/\bpstack\b|poteto/i) },
+  { name: "no upstream names", run: () => grep(/\bpstack\b|poteto/i, text, credit) },
   {
     name: "no employer identifiers",
     ...(denied ? {} : { skip: `no ~/${relative(homedir(), denyFile)}` }),
@@ -83,6 +95,7 @@ const gates: Gate[] = [
       grep(
         /\bCursor\b|\bcursor\b(?! (position|movement))|api2\.cursor|Cmd\+Shift|`Task`|\bAskQuestion\b|\bgeneralPurpose\b|readonly: ?true|run_in_background|\btodolist\b|\.cursor\/|\.mdc\b|Custom Modes?|cloud agents?|cursor-team-kit|\/deslop|control-(ui|cli)|\bcreate-skill\b|\bAutomations\b|Agent Skills format|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|grok-|subagent_type|Option\+Enter|-fast\b/,
         markdown.filter(({ file }) => file.startsWith(plugin) && file !== join(plugin, "docs/harness.md")),
+        credit,
       ),
   },
   {

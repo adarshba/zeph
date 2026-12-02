@@ -3,9 +3,19 @@ zeph
 
 If you want to go fast, go deep first.
 
-A personal toolkit of agent skills, playbooks and subagents for rigorous
-engineering work, packaged as a plugin for Claude Code and as plain skills
-for Codex, Cursor and other agents.
+One skill set for Claude Code, Codex and Cursor. A router, pilot, picks a
+playbook for your task, and every change gets proven before it's called
+done.
+
+A few skills you won't find elsewhere:
+
+  benny          triages a production alert and writes the RCA
+  failure-map    maps every exit of an endpoint, with its status, severity
+                 and log line, before you write it
+  ui             builds or restyles a UI, then reviews it against
+                 interface guidelines
+  doc            writes RFCs, design docs and runbooks traced to the code
+  interrogate    sends reviewers with different lenses to break a diff
 
 Source: https://github.com/adarshba/zeph
 
@@ -13,10 +23,10 @@ Source: https://github.com/adarshba/zeph
 What is this?
 -------------
 
-One router skill, pilot, reads your task, picks one of twenty-two
-playbooks (bug fix, feature, refactoring, perf, investigation, shipping and
-more) and runs the other skills as its steps need them. Skills use neutral
-terms; plugins/zeph/docs/harness.md maps each one to the agent you run.
+pilot reads your task, picks one of twenty-two playbooks (bug fix,
+feature, refactoring, perf, investigation, shipping and more) and runs the
+other skills as its steps need them. Skills use neutral terms;
+plugins/zeph/docs/harness.md maps each one to the agent you run.
 
 
 Quick Start
@@ -83,9 +93,14 @@ Development
                        routing smoke
 
 While editing, "claude --plugin-dir plugins/zeph" loads the working copy.
+CONTRIBUTING.md has the rules for a change.
 
 
 License
 -------
 
-MIT
+MIT. Files adapted from other projects keep their notices, listed in
+THIRD_PARTY.md.
+
+Built on pstack by Lauren Tan (MIT):
+https://github.com/cursor/plugins/tree/main/pstack
