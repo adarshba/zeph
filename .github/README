@@ -26,7 +26,7 @@ Demo:   https://github.com/adarshba/zeph/blob/main/docs/demo.gif
 What is this?
 -------------
 
-pilot reads your task, picks one of twenty-two playbooks (bug fix,
+pilot reads your task, picks one of twenty-three playbooks (bug fix,
 feature, refactoring, perf, investigation, shipping and more) and runs the
 other skills as its steps need them. Skills use neutral terms;
 plugins/zeph/docs/harness.md maps each one to the agent you run.
@@ -83,8 +83,8 @@ Skills
   unslop         strip AI tells from writing
   benny          production alert triage and incident RCA
 
-Twenty-four principle skills back these. plugins/zeph/README.md lists
-every skill and playbook.
+Twenty-four principles back these. plugins/zeph/README.md lists every
+skill.
 
 
 Configuration
@@ -95,7 +95,7 @@ Anything that names real systems lives outside the repository, in
 conventions without it.
 
   benny.md   alert channel, topology and data sources (written by
-             /zeph:setup-benny)
+             /zeph:benny setup)
   pr.md      PR house format, forges and single-commit repositories
   docs.md    where each kind of doc is published
   api.md     log store, API spec and status rules for failure-map

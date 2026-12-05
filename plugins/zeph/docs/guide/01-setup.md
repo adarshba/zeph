@@ -42,11 +42,11 @@ After the roles, setup on Claude Code tells you what [runs in the background](..
 
 Setup lists the verification skills only when your project doesn't have one yet.
 
-The verification skill comes from [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md). It writes `verify-<app>/` in the project skills folder, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. You can run `/create-verification-skill` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
+The verification skill comes from [`/verification-skill create`](../../skills/verification-skill/SKILL.md). It writes `verify-<app>/` in the project skills folder, a project-local skill that teaches agents to drive your app the way a user does. It proves the skill works once before handing it over. You can run `/verification-skill create` yourself any time. [Verify and ship](./06-verify-and-ship.md#create-a-project-verification-skill) covers it in depth.
 
 If you're new to zeph, pick it. An agent that can check its own work keeps going until the check passes. An agent that can't hands every result back to you to check by hand. Of everything in this guide, the verification skill pays off the most.
 
-The formal verification skill comes from [`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md). Tests check the cases someone thought to write. A formal verification skill checks one key property of your code, such as "a job never runs twice at once", in every case within a stated scope. Pick it when your code has concurrency, retries, a state machine, or a parser, where a bug is costly and tests rarely reach the case that breaks. Otherwise skip it, and run it later if that changes. [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers it.
+The formal verification skill comes from [`/formal-verification-skill create`](../../skills/formal-verification-skill/SKILL.md). Tests check the cases someone thought to write. A formal verification skill checks one key property of your code, such as "a job never runs twice at once", in every case within a stated scope. Pick it when your code has concurrency, retries, a state machine, or a parser, where a bug is costly and tests rarely reach the case that breaks. Otherwise skip it, and run it later if that changes. [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers it.
 
 After setup, start a new chat. The model rule applies to new sessions.
 

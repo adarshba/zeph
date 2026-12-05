@@ -9,7 +9,8 @@ zeph skills name things the way any agent harness can read them. Read this file 
 | spawn a subagent | `Agent` | `Task` |
 | ask a multiple-choice question | `AskUserQuestion`. In `-p` mode it is absent, so ask in plain text. | `AskQuestion` |
 | the todo list | `TodoWrite` if the session offers it. Otherwise keep the list in your reply and update it at each phase. | the todolist tool |
-| run the **name** skill | `Read` `<zeph>/skills/<name>/SKILL.md` (benny's skills: `<zeph>/automations/benny/skills/<name>/SKILL.md`) and follow it. The `Skill` tool refuses most zeph skills. Tell the user to type `/zeph:<name>`. | `/<name>` |
+| run the **name** skill | `Read` `<zeph>/skills/<name>/SKILL.md` (benny: `<zeph>/automations/benny/skills/benny/SKILL.md`) and follow it. The `Skill` tool refuses most zeph skills. Tell the user to type `/zeph:<name>`. | `/<name>` |
+| the **name** principle | `Read` `<zeph>/skills/pilot/principles/<name>.md`. | `Read` the same file |
 | search files | `Grep`, `Glob`, or `Bash` with `rg` when the session has neither. | `Grep`, `Glob` |
 | open a PR | The forge command the step gives, such as `gh pr create`. | the built-in PR tool, or the forge command |
 

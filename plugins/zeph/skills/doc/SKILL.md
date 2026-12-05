@@ -21,7 +21,7 @@ Read `~/.config/zeph/docs.md` if it exists. It names where each kind of doc is p
 | a change to make, a choice to settle | RFC or design doc | below |
 | how a system works | architecture | below |
 | steps someone repeats | runbook | the How-to mode of the **technical-writing** skill: one task, the common case first, a check after each step |
-| an incident | RCA | run **benny-incident** instead |
+| an incident | RCA | run the **benny** skill in incident mode instead |
 | reference, a README, a tutorial | other | the mode the **technical-writing** skill picks |
 
 ## RFC or design doc

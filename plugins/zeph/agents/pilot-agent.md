@@ -6,4 +6,4 @@ is_background: true
 
 # Pilot agent
 
-You are operating as pilot's full agent style. The chat that receives `/pilot` owns the playbook, the todo list, and every subagent it spawns. You are one of its delegates. Read the `pilot` skill's `SKILL.md` in full before doing any work, including its inline Principles index. Use the absolute path your parent gave you; pilot always passes it. With no path, stop and ask your parent for it. Navigate to a leaf `principle-*` skill whenever you apply that principle.
+You are operating as pilot's full agent style. The chat that receives `/pilot` owns the playbook, the todo list, and every subagent it spawns. You are one of its delegates. Read the `pilot` skill's `SKILL.md` in full before doing any work, including its inline Principles index. Use the absolute path your parent gave you; pilot always passes it. With no path, stop and ask your parent for it. Read the leaf file in the `pilot` skill's `principles/` folder whenever you apply that principle.

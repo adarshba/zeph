@@ -76,7 +76,7 @@ Ask one multiple-choice question that allows several picks: "want the optional e
 
 Before you ask about the advisor setup, read its three current values and show them beside the recommended ones, with the costs the setup section of the harness map names. Read only those keys, because settings files can hold secrets.
 
-- **Verification skill.** Run the **create-verification-skill** skill.
-- **Formal verification.** Run the **create-formal-verification-skill** skill.
+- **Verification skill.** Run the **verification-skill** skill in create mode.
+- **Formal verification.** Run the **formal-verification-skill** skill in create mode.
 - **Automation scan.** Read the repo's scripts, CI, docs and repeated manual steps. Report at most two suggestions per category, for hooks, skills, subagents and MCP servers. Tie each one to something you found, with its path. Skip a category with no signal. Write no file, setting or config.
 - **Advisor setup.** Change only those three keys, and rewrite the models rule as the harness map says.

@@ -35,7 +35,7 @@ Walk through what each line buys you:
 - `/loop` is the harness's built-in wake mechanism, not a zeph skill. The [Autonomous run playbook](../../skills/pilot/playbooks/autonomous-run.md) uses it to re-check the finish condition on events or a heartbeat.
 - The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
 
-Because you'll review this work after stepping away, `/pilot` routes it through [`/figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs the run's phases before any code and wires in the decision log.
+Because you'll review this work after stepping away, `/pilot` takes the [Figure it out playbook](../../skills/pilot/playbooks/figure-it-out.md), which designs the run's phases before any code and wires in the decision log.
 
 To stop a run on purpose, tell the agent to pause, or that you're about to go offline or restart your harness. The [Pause safely playbook](../../skills/pilot/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the Session pickup playbook. Saying "keep going" never triggers a pause.
 
@@ -85,7 +85,7 @@ The contract above drives one task to one finish condition. Some nights hold mor
 /pilot autopilot these five changes, but don't merge. i'll land them in the morning.
 ```
 
-A whole program, such as a migration across many packages, has no playbook of its own. `/pilot` routes large or cross-cutting work to [`/figure-it-out`](../../skills/figure-it-out/SKILL.md), which designs one rigorous run for it:
+A whole program, such as a migration across many packages, has no playbook of its own. `/pilot` routes large or cross-cutting work to the [Figure it out playbook](../../skills/pilot/playbooks/figure-it-out.md), which designs one rigorous run for it:
 
 ```text
 /pilot migrate every package to the new store. own it until each one is converted and merged. i'll check in twice a day.

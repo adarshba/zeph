@@ -1,6 +1,6 @@
 # Benny environment: <name>
 
-Read by the zeph `benny` skills. Rules here override the skills. Keep this file out of any repository.
+Read by the zeph `benny` skill. Rules here override the skill. Keep this file out of any repository.
 
 ## Rules
 
