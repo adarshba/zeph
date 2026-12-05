@@ -6,7 +6,8 @@ Commit: `7993da53b42288263e2837c96707a2fc30f90066`.
 ## What is copied
 
 - `tokeneconomizer/` -> `lib/tokeneconomizer/`: every `.py` and `.json` file of the package. No `.md`, no `__pycache__`.
-- `plugin/scripts/{te,te-hook,te_bootstrap.py,te.cmd,te-hook.cmd}` -> `scripts/`, exec bits kept.
+- `plugin/scripts/{te,te-hook,te_bootstrap.py,te.cmd,te-hook.cmd}` -> `scripts/`, exec bits kept. The root `.gitattributes` mirrors upstream's line
+  endings: LF for the shell launchers, CRLF for the `.cmd` files.
 - `plugin/hooks/hooks.json` -> `hooks/hooks.json`. Claude Code reads this file by convention.
 - `LICENSE` -> `lib/LICENSE-tokeneconomizer.txt`.
 
