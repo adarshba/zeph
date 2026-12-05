@@ -40,12 +40,28 @@ Claude Code:
   claude plugin marketplace add adarshba/zeph
   claude plugin install zeph@zeph
 
+Inside a session, "/plugin marketplace add adarshba/zeph" and
+"/plugin install zeph@zeph" do the same.
+
 Codex, Cursor and other agents, skills only:
 
   npx skills add adarshba/zeph
 
 Then pick models with /zeph:setup and start real work with
-/zeph:pilot. Unsure which skill fits? Ask /zeph:help.
+/zeph:pilot. Unsure which skill fits? Ask /zeph:help. Those three are
+all you need to type. Say what you want, and what done looks like:
+
+  /zeph:pilot the export button downloads an empty file. fix it. done means a failing test now passes.
+  /zeph:pilot add a --json flag to status. done means the text output is unchanged.
+  /zeph:pilot why is the nightly job slow? change nothing. done means you name the slow step and its time.
+  /zeph:pilot check on pr 123. done means ci is green and every comment has a reply.
+  /zeph:pilot write an rfc for moving sessions to redis. done means it has no open questions.
+
+Every other skill is pilot's toolbox. It picks one up when a step needs
+it, so you don't have to learn them. Other agents drop the zeph: prefix.
+
+You need Python 3.10+ for the hooks, gh for the PR playbooks and bun for
+the GitHub PR watcher.
 
 Claude Code installs a cached copy. After a skill changes, run
 "claude plugin update zeph@zeph" and start a new session.
@@ -86,14 +102,43 @@ conventions without it.
   deny.txt   terms "bun run check" refuses to find in the repository
 
 
+Background hooks
+----------------
+
+On Claude Code only, zeph also runs TokenEconomizer's hooks (MIT,
+https://github.com/microsoft/TokenEconomizer). They guard against stuck
+loops and propose tool deny rules that you apply yourself. A turn that
+looks stuck costs a small model call. Learning repo facts is off by
+default. State is in ~/.tokeneconomizer. plugins/zeph/README.md says what
+each one does and how to turn it off. Do not also install the standalone
+tokeneconomizer plugin.
+
+
+Layout
+------
+
+  plugins/zeph/skills/                    skills, /zeph:<name>
+  plugins/zeph/skills/pilot/playbooks/    the playbooks pilot routes to
+  plugins/zeph/automations/benny/         benny: production alert triage and
+                                          incident RCA
+  plugins/zeph/agents/                    subagents: pilot-agent, comment-sicko
+  plugins/zeph/docs/                      the guide and the harness map
+  plugins/zeph/hooks/                     TokenEconomizer's hooks
+  plugins/zeph/scripts/                   TokenEconomizer's launchers
+  plugins/zeph/lib/                       TokenEconomizer's vendored package
+  scripts/check.ts                        the repository check
+
+
 Development
 -----------
 
   bun install
   bun run check        manifests, names, frontmatter, links,
-                       harness-neutral prose, deny list
-  bun run check:full   plus the bundled script tests and a live
-                       routing smoke
+                       harness-neutral prose, deny list, the two READMEs
+  bun run check:full   plus the bundled script tests, the TokenEconomizer
+                       hook and a live routing smoke
+
+Every PR passes "bun run check:full" before merge.
 
 While editing, "claude --plugin-dir plugins/zeph" loads the working copy.
 CONTRIBUTING.md has the rules for a change.

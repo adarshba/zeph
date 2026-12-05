@@ -10,7 +10,7 @@ Read [the harness map](../../docs/harness.md) once per session before you follow
 
 Answer the user's question about zeph, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a zeph run spends real tokens, so let them send the prompt.
 
-A message that asks for work, such as "use zeph to fix this bug", is not a help question. Read [`pilot`](../pilot/SKILL.md), do the work under it, and mention once that a persistent mode keeps it on.
+A message that asks for work, such as "use zeph to fix this bug", is not a help question. Read [`pilot`](../pilot/SKILL.md), do the work under it, and mention once that `/pilot` covers one task, so they start the next one with it.
 
 This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, so give the user the file's absolute path.
 

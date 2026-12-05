@@ -122,6 +122,23 @@ const gates: Gate[] = [
       ),
   },
   {
+    name: "readmes in step",
+    run: () => {
+      const [readme = "", plain = ""] = ["README.md", ".github/README"].map((path) =>
+        readFileSync(join(root, path), "utf8").replace(/[ \t]+#.*$/gm, ""),
+      );
+      const flat = plain.replace(/\s+/g, " ");
+      const fenced = /^```\w*\n([\s\S]*?)^```/gm;
+      const content = [
+        ...[...readme.matchAll(fenced)].flatMap(([, block = ""]) => block.split("\n")),
+        ...[...readme.replace(fenced, "").matchAll(/`([^`]+)`/g)].map(([, span = ""]) => span),
+      ].map((entry) => entry.replace(/\s+/g, " ").trim());
+      return content
+        .filter((entry) => !new RegExp(`(?<![\\w-])${entry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(flat))
+        .map((entry) => `.github/README lacks: ${entry}`);
+    },
+  },
+  {
     name: "third-party notices",
     run: () => {
       const listing = text.find(({ file }) => file === join(root, "THIRD_PARTY.md"))?.body ?? "";

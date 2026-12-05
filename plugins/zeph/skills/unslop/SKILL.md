@@ -8,8 +8,6 @@ disable-model-invocation: true
 
 Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.
 
-Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
-
 Rules 34 to 36 adapt DietrichGebert/ponytail (MIT, Copyright (c) 2026 DietrichGebert, ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10); modified: condensed. License: [LICENSE-ponytail.txt](./LICENSE-ponytail.txt).
 
 3. No trailing "-ing" phrases that add no fact ("highlighting...", "ensuring...").

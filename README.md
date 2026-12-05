@@ -85,7 +85,7 @@ On Claude Code, zeph also runs [TokenEconomizer](https://github.com/microsoft/To
 
 ```sh
 bun install
-bun run check        # manifests, names, frontmatter, links, harness-neutral prose
+bun run check        # manifests, names, frontmatter, links, harness-neutral prose, the two READMEs
 bun run check:full   # plus the bundled script tests, the TokenEconomizer hook and a live routing smoke
 ```
 
