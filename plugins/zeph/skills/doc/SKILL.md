@@ -54,8 +54,10 @@ Stop after step 1 and show it unless the ask names more.
 
 1. Run the **technical-writing** skill on the draft.
 2. Run the **unslop** skill.
-3. Spawn a fresh read-only subagent with the doc and the repo path, not your notes. It checks each claim against the code and returns the ones it can't confirm. Fix or cut each one.
-4. Run a cold read. Spawn a fresh read-only subagent with only the doc path: no repo path, notes or intent. It restates what the doc proposes and how things work today, then lists each decision an implementer would still have to make. A wrong restatement or open decision is a defect: settle it from the code and fix the doc. A subagent that fails or returns nothing is "not run", never a pass. Run a second round only when the first one found a defect you fixed. Stop after two.
+3. Spawn a fresh read-only subagent with the doc and the repo path, not your notes. It checks each claim against the code and returns the ones it can't confirm. For a design, it also says whether existing code or a simpler change would solve the problem, and names the file. Fix or cut each unconfirmed claim. Take the simpler way, or record it as a rejected option under Decisions.
+4. Run a cold read. Spawn the cold-read subagent with only the doc path: no repo path, notes or intent. It restates what the doc proposes and how things work today, then lists each decision an implementer would still have to make. A wrong restatement or open decision is a defect: settle it from the code and fix the doc. A subagent that fails or returns nothing is "not run", never a pass. Run a second round only when the first one found a defect you fixed. Stop after two.
+5. You may reject a finding from step 3 or 4 only with evidence that reader could have seen: a line in the doc, or for step 3 a file and symbol. "I meant that" is not evidence. If your evidence is something only you or the user know, tell the user.
+6. Compare the doc with what the user asked for and decided in this chat. List each contradiction in your reply for the user to settle. Do not change the doc to match on your own, since the code may have shown the doc is right.
 
 ## Publish
 
