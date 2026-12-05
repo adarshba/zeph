@@ -11,7 +11,7 @@ In Claude Code, run:
 /plugin install zeph@zeph
 ```
 
-Claude Code prefixes plugin commands, so each command in this guide takes a `zeph:` prefix there, such as `/zeph:setup`. The [harness map](../../skills/pilot/references/harness.md) covers the other differences between harnesses.
+Claude Code prefixes plugin commands, so each command in this guide takes a `zeph:` prefix there, such as `/zeph:setup`. The [harness map](../../skills/pilot/references/harness.md) lists the other differences for the harnesses it has a column for.
 
 ## Pick your models
 
