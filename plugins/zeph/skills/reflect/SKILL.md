@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Reflect
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Mine this conversation for durable learnings and route each to an edit on an existing skill.
 

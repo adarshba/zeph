@@ -8,13 +8,13 @@ color: yellow
 
 # Pilot
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](references/harness.md) once per session before you follow this skill.
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `pilot-agent` prompt.
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
+The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf file you read this session.
 
 The remaining triggers live only here:
 
@@ -26,7 +26,7 @@ The remaining triggers live only here:
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → the cleanup pass before a commit. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → the app-driving skill.
-- Visual or UI design, or UI and accessibility review → **ui**. React component API design → **vercel-composition-patterns**, which ships outside zeph: use it only when installed, otherwise name it from [the README's companion skills](../../README.md#companion-skills) and continue.
+- Visual or UI design, or UI and accessibility review → **ui**. React component API design → **vercel-composition-patterns**, which ships outside zeph: use it only when installed, otherwise name its install command, `npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns`, and continue.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not the harness's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits. Posting or answering any review comment → `references/review-comments.md`.
@@ -34,7 +34,7 @@ The remaining triggers live only here:
 
 ## Principles
 
-Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
+Read the leaf file in full for any principle you apply. Each entry names when it applies. Each leaf is `principles/<title>.md` beside this file, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
 
 **Core**
 
@@ -62,7 +62,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 - **Prove It Works.** After a task, before declaring done. Verify against the real artifact, not a proxy or "it compiles".
 - **Fix Root Causes.** Debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
-- **Sequence Work into Verifiable Units** (**principle-sequence-verifiable-units**). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
+- **Sequence Work into Verifiable Units** (the **sequence-verifiable-units** principle). Multi-step work (sweeps, migrations, runs of similar edits) and how you stack commits and PRs. Break work into small units that each end in a check, verify each before the next, and order delivery so the sequence proves itself.
 - **Test Behavior, Not Implementation.** Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
 - **Explain the Number.** Apply before you measure, and before you trust, report, or act on a number you measured (a speedup, a regression, a throughput, a latency, or an eval result). Find what limits it, and rule out that it measured something other than the work you think.
 
@@ -93,7 +93,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use the delegate agent for any subagent you spawn directly inside a playbook step.** The chat that receives `/pilot` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own subagent type. Respect it.
 
-**Defaults for every subagent spawn.** In the background, not read-only (a read-only subagent loses MCP), file pointers not inlined context, and an explicit model per role, project workers included. `/setup-zeph` writes the models rule, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model`. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`.
+**Defaults for every subagent spawn.** In the background, not read-only (a read-only subagent loses MCP), file pointers not inlined context, and an explicit model per role, project workers included. `/setup` writes the models rule, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model. The harness map says what to pass for it. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`.
 
 - Code, prose, and judgment: `opus high`.
 - Trivial mechanical edits: `opus high`.
@@ -101,7 +101,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Fable runs only when the user names it for this task.** Difficulty alone never qualifies.
 
-**Match the level to the job.** Start from the role's line or default; the `/setup-zeph` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `opus high` by default. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then omit `model`. Say so.
+**Match the level to the job.** Start from the role's line or default; the `/setup` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `opus high` by default. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then `inherit-parent`. Say so.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt in a fresh subagent with a different lens.
 
@@ -113,6 +113,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first. Large, cross-cutting, or unattended work, or a task no playbook fits, takes the Figure it out playbook, which designs one. So does a request to figure it out.
 
-Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.
+Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR, Figure it out.

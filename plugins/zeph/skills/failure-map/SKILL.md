@@ -1,14 +1,19 @@
 ---
 name: failure-map
-description: "Map an API's exits before code: the request and response contract, a flow diagram of every success and failure exit, a failure category per exit, the status, severity and log line each one emits, and a debug drill. Use for /failure-map, when writing, changing or reviewing an endpoint, webhook, route handler or server action, or when asked how a failure would be debugged."
-disable-model-invocation: true
+description: "Use when writing, changing, reviewing or discussing an endpoint, webhook, route handler or server action, or when asked how its failures would be debugged. Maps each success and failure exit with its status, severity and log line, scaled to the ask. Also /failure-map."
 ---
 
 # Failure map
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
-Produce the map first, then write or review the code against it. The map is the spec; the code implements it.
+## Scale to the ask
+
+| The ask | What you produce |
+| --- | --- |
+| A discussion or a question | An answer in the chat. Name only the exits that bear on it, each with its status, severity and log line. No diagram, table, drill or tests unless asked. |
+| Writing or changing a handler | The map, steps 1 to 5, before the code. The map is the spec and the code implements it. |
+| Reviewing a handler | [Reviewing an existing API](#reviewing-an-existing-api). |
 
 ## Environment
 
@@ -89,7 +94,7 @@ Prove each finding by running the cases, for example by feeding each body shape 
 
 ## Teaching
 
-When the user asks to practise, pick a real route from the repo. Ask them to fill in the exit table, then compare it with the map you build from the code and discuss the differences. After any API task, show the user the final exit table.
+When the user asks to practise, pick a real route from the repo. Ask them to fill in the exit table, then compare it with the map you build from the code and discuss the differences. After a task that writes or changes an API, show the user the final exit table.
 
 ## Worked example: an order-paid webhook
 

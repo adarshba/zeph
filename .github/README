@@ -3,7 +3,7 @@ zeph
 
 If you want to go fast, go deep first.
 
-One skill set for Claude Code, Codex and Cursor. A router, pilot, picks a
+One skill set for Claude Code and Cursor. A router, pilot, picks a
 playbook for your task, and every change gets proven before it's called
 done.
 
@@ -12,8 +12,8 @@ A few skills you won't find elsewhere:
   benny          triages a production alert and writes the RCA
   failure-map    maps every exit of an endpoint, with its status, severity
                  and log line, before you write it
-  ui             builds or restyles a UI, then reviews it against
-                 interface guidelines
+  ui             builds, cleans up or restyles a UI, then reviews it
+                 against interface guidelines
   doc            writes RFCs, design docs and runbooks traced to the code
   interrogate    sends reviewers with different lenses to break a diff
 
@@ -26,10 +26,11 @@ Demo:   https://github.com/adarshba/zeph/blob/main/docs/demo.gif
 What is this?
 -------------
 
-pilot reads your task, picks one of twenty-two playbooks (bug fix,
+pilot reads your task, picks one of twenty-three playbooks (bug fix,
 feature, refactoring, perf, investigation, shipping and more) and runs the
 other skills as its steps need them. Skills use neutral terms;
-plugins/zeph/docs/harness.md maps each one to the agent you run.
+plugins/zeph/skills/pilot/references/harness.md maps each one to Claude
+Code and Cursor.
 
 
 Quick Start
@@ -40,12 +41,35 @@ Claude Code:
   claude plugin marketplace add adarshba/zeph
   claude plugin install zeph@zeph
 
+Inside a session, "/plugin marketplace add adarshba/zeph" and
+"/plugin install zeph@zeph" do the same.
+
 Codex, Cursor and other agents, skills only:
 
   npx skills add adarshba/zeph
 
-Then pick models with /zeph:setup-zeph and start real work with
-/zeph:pilot. Unsure which skill fits? Ask /zeph:help.
+A skills-only install copies the skill folders and nothing else. It has
+no background hooks, no "te" command line, no pilot-agent or
+comment-sicko subagent, no zeph: prefix, no guide and no plugin README,
+so the guide links in /help don't resolve there. The harness map covers Claude Code and
+Cursor only; Codex and other agents get the skills with no map of their
+terms.
+
+Then pick models with /zeph:setup and start real work with
+/zeph:pilot. Unsure which skill fits? Ask /zeph:help. Those three are
+all you need to type. Say what you want, and what done looks like:
+
+  /zeph:pilot the export button downloads an empty file. fix it. done means a failing test now passes.
+  /zeph:pilot add a --json flag to status. done means the text output is unchanged.
+  /zeph:pilot why is the nightly job slow? change nothing. done means you name the slow step and its time.
+  /zeph:pilot check on pr 123. done means ci is green and every comment has a reply.
+  /zeph:pilot write an rfc for moving sessions to redis. done means it has no open questions.
+
+Every other skill is pilot's toolbox. It picks one up when a step needs
+it, so you don't have to learn them. Other agents drop the zeph: prefix.
+
+You need Python 3.10+ for the hooks, gh for the PR playbooks and bun for
+the GitHub PR watcher.
 
 Claude Code installs a cached copy. After a skill changes, run
 "claude plugin update zeph@zeph" and start a new session.
@@ -56,19 +80,19 @@ Skills
 
   pilot          default entry point for any non-trivial task
   help           which skill, playbook or principle fits
-  setup-zeph     pick the model and effort for each role
+  setup          pick the model and effort for each role
   how, why       how a subsystem works; why it was built that way
   interrogate    reviewers with different lenses try to break a diff
   arena, swarm   parallel attempts at one thing; parallel workers on slices
   failure-map    every exit of an endpoint, its status, severity and log line
   doc            RFCs, design docs and runbooks traced to the code
-  ui             build or restyle a UI, then review it against guidelines
+  ui             build, clean up or restyle a UI, then review it against guidelines
   tdd            failing test first, then the fix
   unslop         strip AI tells from writing
   benny          production alert triage and incident RCA
 
-Twenty-four principle skills back these. plugins/zeph/README.md lists
-every skill and playbook.
+Twenty-four principles back these. plugins/zeph/README.md lists every
+skill.
 
 
 Configuration
@@ -79,11 +103,39 @@ Anything that names real systems lives outside the repository, in
 conventions without it.
 
   benny.md   alert channel, topology and data sources (written by
-             /zeph:setup-benny)
+             /zeph:benny setup)
   pr.md      PR house format, forges and single-commit repositories
   docs.md    where each kind of doc is published
   api.md     log store, API spec and status rules for failure-map
   deny.txt   terms "bun run check" refuses to find in the repository
+
+
+Background hooks
+----------------
+
+On Claude Code only, zeph also runs TokenEconomizer's hooks (MIT,
+https://github.com/microsoft/TokenEconomizer). They guard against stuck
+loops and propose tool deny rules that you apply yourself. A turn that
+looks stuck costs a small model call. Learning repo facts is off by
+default. State is in ~/.tokeneconomizer. plugins/zeph/README.md says what
+each one does and how to turn it off. Do not also install the standalone
+tokeneconomizer plugin.
+
+
+Layout
+------
+
+  plugins/zeph/skills/                    skills, /zeph:<name>
+  plugins/zeph/skills/pilot/playbooks/    the playbooks pilot routes to
+  plugins/zeph/automations/benny/         benny: production alert triage and
+                                          incident RCA
+  plugins/zeph/agents/                    subagents: pilot-agent, comment-sicko
+  plugins/zeph/docs/                      the guide
+  plugins/zeph/hooks/                     TokenEconomizer's hooks
+  plugins/zeph/scripts/                   TokenEconomizer's launchers
+  plugins/zeph/lib/                       TokenEconomizer's vendored package
+  scripts/check.ts                        the repository check
+  tests/statechart/                       tests for the statechart scripts
 
 
 Development
@@ -91,9 +143,11 @@ Development
 
   bun install
   bun run check        manifests, names, frontmatter, links,
-                       harness-neutral prose, deny list
-  bun run check:full   plus the bundled script tests and a live
-                       routing smoke
+                       harness-neutral prose, deny list, the two READMEs
+  bun run check:full   plus the bundled script tests, the TokenEconomizer
+                       hook and a live routing smoke
+
+Every PR passes "bun run check:full" before merge.
 
 While editing, "claude --plugin-dir plugins/zeph" loads the working copy.
 CONTRIBUTING.md has the rules for a change.

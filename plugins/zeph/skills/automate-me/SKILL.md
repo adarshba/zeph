@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Automate me
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
@@ -82,7 +82,7 @@ Show the draft to the user and take feedback. Expect multiple iterations. Cut ru
 
 ### 6. Land it
 
-Work in a worktree off main. Commit and open a PR. Don't push to main directly.
+Leave the skill as uncommitted files where step 4 put them, and skip the authoring playbook's **Opening a PR** step. Branch, commit or open a PR only when the user asks. Never push to main.
 
 ## Guardrails
 

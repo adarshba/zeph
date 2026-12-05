@@ -1,18 +1,26 @@
 ---
 name: benny
-description: Triage one production alert. Investigates read-only, finds the layer that produced the alerting number and its cause, and drafts one verdict reply for the alert's own thread. Use for /benny, "check this alert", "the latest alert", or an alert link.
+description: 'Triage one production alert, write the incident RCA, or set benny up. Triage investigates read-only, finds the layer that produced the alerting number and its cause, and drafts one verdict reply for the alert''s own thread. Use for /benny, "check this alert", "the latest alert", or an alert link. Use /benny incident, "write the RCA", "RCA and CoE", or a post-incident write-up for a full incident RCA with a timeline, five whys by system, and a corrections table. Use /benny setup or "set up benny" to write ~/.config/zeph/benny.md and optionally schedule unattended triage, and when benny finds no environment file.'
 disable-model-invocation: true
 ---
 
 # Benny
 
-Read [the harness map](../../../../docs/harness.md) once per session before you follow this skill.
+Read the harness map, `references/harness.md` in the `pilot` skill's folder, once per session before you follow this skill.
 
-Triage one alert and post one verdict in its thread. Investigate read-only: find which layer produced the alerting number, who or what caused it, whether users were affected, and what to change. For a full incident write-up, hand off to **benny-incident**.
+Triage one alert and post one verdict in its thread. Investigate read-only: find which layer produced the alerting number, who or what caused it, whether users were affected, and what to change. For a full incident write-up, switch to incident mode.
+
+## Modes
+
+| Mode | When | Do |
+|---|---|---|
+| triage | an alert, the default | follow this file |
+| incident | an incident needs its RCA | read [references/incident.md](references/incident.md) in full and follow it |
+| setup | first run, or the environment changed | read [references/setup.md](references/setup.md) in full and follow it. The rest of this file waits until the environment file exists. |
 
 ## Environment
 
-Read `~/.config/zeph/benny.md` before anything else. It names the alert channel, the topology, the data sources and which to try first, the critical user paths, the known patterns, and the reply's sign-off. Its rules override this file. If it is missing, stop and run **setup-benny**.
+Read `~/.config/zeph/benny.md` before anything else. It names the alert channel, the topology, the data sources and which to try first, the critical user paths, the known patterns, and the reply's sign-off. Its rules override this file. If it is missing, stop and run setup mode.
 
 Work only alerts in that channel whose thread has no human reply yet, unless the operator points you at one.
 

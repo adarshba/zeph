@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -94,7 +94,7 @@ const gates: Gate[] = [
     run: () =>
       grep(
         /\bCursor\b|\bcursor\b(?! (position|movement))|api2\.cursor|Cmd\+Shift|`Task`|\bAskQuestion\b|\bgeneralPurpose\b|readonly: ?true|run_in_background|\btodolist\b|\.cursor\/|\.mdc\b|Custom Modes?|cloud agents?|cursor-team-kit|\/deslop|control-(ui|cli)|\bcreate-skill\b|\bAutomations\b|Agent Skills format|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|grok-|subagent_type|Option\+Enter|-fast\b/,
-        markdown.filter(({ file }) => file.startsWith(plugin) && file !== join(plugin, "docs/harness.md")),
+        markdown.filter(({ file }) => file.startsWith(plugin) && file !== join(plugin, "skills/pilot/references/harness.md")),
         credit,
       ),
   },
@@ -120,6 +120,23 @@ const gates: Gate[] = [
           existsSync(resolve(dirname(file), target)) ? [] : [`${relative(root, file)} -> ${target}`],
         ),
       ),
+  },
+  {
+    name: "readmes in step",
+    run: () => {
+      const [readme = "", plain = ""] = ["README.md", ".github/README"].map((path) =>
+        readFileSync(join(root, path), "utf8").replace(/[ \t]+#.*$/gm, ""),
+      );
+      const flat = plain.replace(/\s+/g, " ");
+      const fenced = /^```\w*\n([\s\S]*?)^```/gm;
+      const content = [
+        ...[...readme.matchAll(fenced)].flatMap(([, block = ""]) => block.split("\n")),
+        ...[...readme.replace(fenced, "").matchAll(/`([^`]+)`/g)].map(([, span = ""]) => span),
+      ].map((entry) => entry.replace(/\s+/g, " ").trim());
+      return content
+        .filter((entry) => !new RegExp(`(?<![\\w-])${entry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`).test(flat))
+        .map((entry) => `.github/README lacks: ${entry}`);
+    },
   },
   {
     name: "third-party notices",
@@ -154,11 +171,50 @@ const fullGates: Gate[] = [
   {
     name: "statechart scripts",
     run: async () => {
-      const cwd = join(plugin, "skills/statechart/scripts");
+      const cwd = join(root, "tests/statechart");
       return [
         ...(await failure(["npm", "install", "--no-audit", "--no-fund", "--no-package-lock"], cwd)),
         ...(await failure(["npm", "test"], cwd, { TMPDIR: realpathSync(tmpdir()) })),
       ];
+    },
+  },
+  {
+    name: "tokeneconomizer hook",
+    run: async () => {
+      const scratch = mkdtempSync(join(tmpdir(), "te-gate-"));
+      try {
+        const home = join(scratch, "state");
+        const repo = join(scratch, "repo");
+        mkdirSync(repo);
+        const payload = { hook_event_name: "SessionStart", session_id: "gate", cwd: repo, source: "startup" };
+        const proc = Bun.spawn([join(plugin, "scripts/te-hook")], {
+          stdin: new Blob([JSON.stringify(payload)]),
+          stdout: "pipe",
+          stderr: "pipe",
+          env: { ...process.env, HOME: scratch, TE_CORE_PATH: "", TOKENECONOMIZER_HOME: home },
+        });
+        const [stdout, stderr, code] = await Promise.all([
+          new Response(proc.stdout).text(),
+          new Response(proc.stderr).text(),
+          proc.exited,
+        ]);
+        const json: unknown = (() => {
+          try {
+            return JSON.parse(stdout);
+          } catch {
+            return undefined;
+          }
+        })();
+        const launcherWritten = existsSync(join(home, "bin/te"));
+        return [
+          ...(code === 0 ? [] : [`te-hook exited ${code}`, stderr.trim().slice(-400)]),
+          ...(json && typeof json === "object" ? [] : [`te-hook printed no JSON: ${stdout.trim().slice(0, 200)}`]),
+          ...(launcherWritten ? [] : ["core did not load: the fail-open {} came back and no bin/te was written"]),
+          ...(existsSync(join(home, "errors.log")) ? ["core raised errors: see errors.log"] : []),
+        ];
+      } finally {
+        rmSync(scratch, { recursive: true, force: true });
+      }
     },
   },
   {

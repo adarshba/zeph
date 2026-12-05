@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Technical writing
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Write so a tired engineer understands on the first read.
 

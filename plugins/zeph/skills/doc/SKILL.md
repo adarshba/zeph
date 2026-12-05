@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Doc
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Write for a reader who skims a fifth of the page. Every claim comes from the code or a primary source you read in this task.
 
@@ -21,7 +21,7 @@ Read `~/.config/zeph/docs.md` if it exists. It names where each kind of doc is p
 | a change to make, a choice to settle | RFC or design doc | below |
 | how a system works | architecture | below |
 | steps someone repeats | runbook | the How-to mode of the **technical-writing** skill: one task, the common case first, a check after each step |
-| an incident | RCA | run **benny-incident** instead |
+| an incident | RCA | run the **benny** skill in incident mode instead |
 | reference, a README, a tutorial | other | the mode the **technical-writing** skill picks |
 
 ## RFC or design doc
@@ -55,6 +55,7 @@ Stop after step 1 and show it unless the ask names more.
 1. Run the **technical-writing** skill on the draft.
 2. Run the **unslop** skill.
 3. Spawn a fresh read-only subagent with the doc and the repo path, not your notes. It checks each claim against the code and returns the ones it can't confirm. Fix or cut each one.
+4. Run a cold read. Spawn a fresh read-only subagent with only the doc path: no repo path, notes or intent. It restates what the doc proposes and how things work today, then lists each decision an implementer would still have to make. A wrong restatement or open decision is a defect: settle it from the code and fix the doc. A subagent that fails or returns nothing is "not run", never a pass. Run a second round only when the first one found a defect you fixed. Stop after two.
 
 ## Publish
 
