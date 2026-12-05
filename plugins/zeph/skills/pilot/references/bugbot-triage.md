@@ -50,6 +50,30 @@ When in doubt, ask. Skipping a noisy code-quality comment is cheap; skipping a r
 - Do not skip when: The only evidence is a human saying "false positive" on a high-risk issue without explanation.
 - Example signal: A file-naming rule comment whose body says the file is already compliant.
 
+### Manual reimplementations of native browser behavior
+
+- Skip when: Practically never. When a diff replaces native sticky, scroll targeting or paint-order occlusion with JS-positioned clones, forwarded wheel or touch events, or masks, default to `fix`.
+- Do not skip when: The finding concerns event-forwarding gaps (wheel `deltaMode`, touch pans, scroll chaining at edges, tap slop), mask or clip hit-testing that diverges, or timing races between observers and framework state.
+- Example signal: "masks do not affect hit-testing", "overlay blocks wheel scroll", "ignores deltaMode".
+
+### Contract-test drift claims
+
+- Skip when: A test pins documentation or protocol prose, Bugbot claims the two no longer match, and the test passes on the PR tip. Run it before classifying, and cite the green run in the reply.
+- Do not skip when: The test fails on the tip. The claim is real, however many earlier passes were already fixed.
+- Example signal: "Contract test omits the pre-fix wait" after fix commits reworded the pinned passage.
+
+### Security finding already fixed later in the same PR
+
+- Skip when: A security review reports a missing authorization or validation call, and the PR tip makes that exact call, with tests, in a commit added after the review ran.
+- Do not skip when: The call is a no-op for the principal in question, runs after the side effect it guards, or has no coverage for that principal.
+- Example signal: A high "missing authorization check" while the guard already runs before the side effect on the tip.
+
+### Widening a deliberately narrow error condition
+
+- Skip when: The finding asks to turn a specific `errno`, error code or status class into a catch-all, and the narrowness is a real distinction, such as a fallback for a missing binary (`ENOENT`) that must not rerun a command that failed and hide its error.
+- Do not skip when: The condition misses a case in the same category (such as `EACCES` for an unusable binary), the unhandled path loses data or leaves partial state, or a retry is idempotent and still surfaces the original error.
+- Example signal: "only retries on ENOENT" on a fallback that exists for a missing dependency.
+
 ## Ask by default
 
 Do not auto-skip these categories, even if a previous PR dismissed something similar:
