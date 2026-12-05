@@ -33,7 +33,7 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | Term in skills | Claude Code | Cursor |
 | --- | --- | --- |
 | `<model> <effort>`, such as `opus high` | `model: "opus"`, `effort: "high"`. `model` takes `opus`, `sonnet`, `haiku`, `fable`. | `claude-<model>-<version>-<effort>`, with `-fast` on Opus 5.5: `opus high` is `claude-opus-5-5-high-fast` |
-| `inherit-parent`, `auto` | Omit `model`. | Omit `model` and spawn a general-purpose subagent. |
+| `inherit-parent`, `auto` | Run on the parent chat's model. A subagent takes the first of: the call's `model`, the agent definition's `model`, `CLAUDE_CODE_SUBAGENT_MODEL`, the parent's model. So omit `model` only when that variable is unset. When it is set, pass the parent's alias. | Omit `model` and spawn a general-purpose subagent. |
 | the models rule | `~/.claude/rules/zeph-models.md`. Every new session loads it, so its role lines are already in context. If not, read it. A missing file or line means the skill's default. | `~/.cursor/rules/zeph-models.mdc`, with `alwaysApply: true` frontmatter |
 
 ## Paths
@@ -63,9 +63,10 @@ Skills write a model as `<model> <effort>`, such as `opus high`.
 | the app-driving skill | `/run` | `control-ui` or `control-cli` from `cursor-team-kit` |
 | review bots | Bot comments on a PR, such as Bugbot's, are ordinary review threads. Skip a step that starts or configures a bot that the PR doesn't have. | Bugbot |
 
-## setup-zeph
+## setup
 
 The models rule is the one rule zeph writes outside its own folder.
 
 - **Claude Code.** The detected models are the `model` values the `Agent` tool schema lists, each with an effort from its `effort` values. Write each as `<model> <effort>`, such as `opus high`. Write `~/.claude/rules/zeph-models.md` with no frontmatter. Never put the role lines in `CLAUDE.md` or `AGENTS.md`.
+- **Claude Code advisor setup.** `~/.claude/settings.json` holds `"model": "sonnet"`, `"advisorModel": "opus"` and `"env": {"CLAUDE_CODE_SUBAGENT_MODEL": "haiku"}`. A `model` passed on a spawn wins over that variable. The advisor is experimental, spends tokens at its own model's rate and is not offered by every provider. Models rule on a yes: `sonnet high` for every role except `swarm workers`, which is `haiku high`. Cursor has no equivalent.
 - **Cursor.** The detected models are the slugs the `Task` tool accepts. Write `~/.cursor/rules/zeph-models.mdc` with `alwaysApply: true` frontmatter.

@@ -1,6 +1,6 @@
 ---
 name: ui
-description: "Build or restyle a UI with a deliberate visual direction, then review it against interface guidelines. Use for /ui, \"build a UI\", \"restyle\", \"make it look good\", \"review my UI\", or \"accessibility audit\"."
+description: "Build, clean up or restyle a UI with a deliberate visual direction, then review it against interface guidelines. Use for /ui, \"build a UI\", \"restyle\", \"clean up this screen\", \"make it look good\", \"review my UI\", or \"accessibility audit\"."
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,9 @@ Read [the harness map](../../docs/harness.md) once per session before you follow
 
 Adapted from anthropics/skills frontend-design (Apache-2.0, 41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f); modified: condensed and merged with interface review. License: [LICENSE-frontend-design.txt](./LICENSE-frontend-design.txt).
 
-Two modes. **Build** makes or reshapes an interface. **Review** checks one against [the guidelines](./references/guidelines.md). Build always ends with Review. A request to review, audit or check runs Review alone.
+Clean up adapts unslop by Damir Sokolovsky (CC BY 4.0, 8091f22aaf303843caf45528541f746b4767e3de); modified: condensed. See [slop.md](./references/slop.md) and [LICENSE-unslop.txt](./LICENSE-unslop.txt).
+
+Three modes. **Build** makes or reshapes an interface. **Clean up** fixes an existing screen in place. **Review** checks one against [the guidelines](./references/guidelines.md). Build and Clean up always end with Review. A request to review, audit or check runs Review alone.
 
 ## Build
 
@@ -60,6 +62,16 @@ Work a similar prompt in your head. Any part of the plan you would have reached 
 ### 6. Critique
 
 Look at the result through the app-driving skill when it is installed, at mobile and desktop widths. Compare it with the plan and cut what doesn't serve the brief. Then run Review on the files you touched.
+
+## Clean up
+
+For a screen that already exists. Keep its features, content and section order. Change how it looks, not what it does.
+
+1. **Screenshot before.** Capture the screen at the widths it ships at, through the app-driving skill when it is installed. Keep the image to compare against.
+2. **Find the signs.** Go through [slop.md](./references/slop.md) and list each sign with where it lives.
+3. **Fix one layer at a time, across the whole screen.** Finish a layer on every element before the next one: spacing, colour, icons, copy, type, layout, details, visuals, motion.
+4. **Screenshot after and compare.** Put the before and after side by side. Check that the features, content and section order match the original. Fix anything still on the sign list.
+5. **Review.** Run Review on the files you touched.
 
 ## Review
 

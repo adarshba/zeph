@@ -12,8 +12,8 @@ A few skills you won't find elsewhere:
   benny          triages a production alert and writes the RCA
   failure-map    maps every exit of an endpoint, with its status, severity
                  and log line, before you write it
-  ui             builds or restyles a UI, then reviews it against
-                 interface guidelines
+  ui             builds, cleans up or restyles a UI, then reviews it
+                 against interface guidelines
   doc            writes RFCs, design docs and runbooks traced to the code
   interrogate    sends reviewers with different lenses to break a diff
 
@@ -44,7 +44,7 @@ Codex, Cursor and other agents, skills only:
 
   npx skills add adarshba/zeph
 
-Then pick models with /zeph:setup-zeph and start real work with
+Then pick models with /zeph:setup and start real work with
 /zeph:pilot. Unsure which skill fits? Ask /zeph:help.
 
 Claude Code installs a cached copy. After a skill changes, run
@@ -56,13 +56,13 @@ Skills
 
   pilot          default entry point for any non-trivial task
   help           which skill, playbook or principle fits
-  setup-zeph     pick the model and effort for each role
+  setup          pick the model and effort for each role
   how, why       how a subsystem works; why it was built that way
   interrogate    reviewers with different lenses try to break a diff
   arena, swarm   parallel attempts at one thing; parallel workers on slices
   failure-map    every exit of an endpoint, its status, severity and log line
   doc            RFCs, design docs and runbooks traced to the code
-  ui             build or restyle a UI, then review it against guidelines
+  ui             build, clean up or restyle a UI, then review it against guidelines
   tdd            failing test first, then the fix
   unslop         strip AI tells from writing
   benny          production alert triage and incident RCA

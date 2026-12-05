@@ -10,6 +10,8 @@ Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Pres
 
 Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 
+Rules 34 to 36 adapt DietrichGebert/ponytail (MIT, Copyright (c) 2026 DietrichGebert, ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10); modified: condensed. License: [LICENSE-ponytail.txt](./LICENSE-ponytail.txt).
+
 3. No trailing "-ing" phrases that add no fact ("highlighting...", "ensuring...").
 5. No vague attributions ("experts believe"). Name the source or delete.
 7. No AI vocabulary: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore, vibrant.
@@ -38,3 +40,6 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 31. Use the plain word: "use", not "utilize" or "leverage".
 32. No metaphor, aphorism, personified code, or figurative verb where a literal phrase exists.
 33. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations.
+34. End a report on work with one or two lines. Say what you skipped or did not check, and any risk the reader must know.
+35. Explain a term the reader may not know, the first time it appears.
+36. Number each finding and each choice, so the reader can answer by number.

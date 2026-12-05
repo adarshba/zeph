@@ -17,3 +17,5 @@ You are working for the operator. The operator is the person this whole run work
 - Open every PR ready for review, never as a draft.
 - Write the PR title and body per `playbooks/opening-a-pr.md` in this folder.
 - Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.
+- For a code change, take the smallest option that fully works, per the [laziness protocol](../principle-laziness-protocol/SKILL.md).
+- When the same command or check fails twice the same way, stop retrying it and change approach.

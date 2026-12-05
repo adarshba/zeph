@@ -26,24 +26,27 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- No models rule means `/setup-zeph` hasn't run for this user, so every role uses its default model.
+- No models rule means `/setup` hasn't run for this user, so every role uses its default model.
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `/create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `/create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `/maintain-formal-verification-skill` if the question touches that code.
 
 When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
 
-- Now: give them `/setup-zeph` to type, and answer their question too.
-- Later: answer their question, and add one line saying every role keeps its default model until they run `/setup-zeph`.
+- Now: give them `/setup` to type, and answer their question too.
+- Later: answer their question, and add one line saying every role keeps its default model until they run `/setup`.
 
 ## Get set up
 
-1. Install with `/plugin marketplace add <path to the zeph repository>`, then `/plugin install zeph@zeph`.
-2. Run [`/setup-zeph`](../setup-zeph/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
+1. Install with `/plugin marketplace add adarshba/zeph`, then `/plugin install zeph@zeph`.
+2. Run [`/setup`](../setup/SKILL.md). It asks for a reasoning budget and writes the models rule, with the default model for each role unless the user asks for changes. The rule applies to new chats. Then it asks once about the optional extras: a verification skill, a formal verification skill, an automation scan and the advisor setup. An extra changes nothing without a yes.
 3. Start a real task with `/pilot`, a goal, and a check that can pass or fail.
 
-Installing changes nothing until the user invokes a skill. Only `/setup-zeph` loads from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+On Claude Code, hooks run from the first session: a stuck-loop guard that may spend a small model call, and tool pruning that proposes deny rules and writes none until the user applies them.
+Turn them off for every repository with `~/.tokeneconomizer/bin/te config set --global loopguard=off` and `~/.tokeneconomizer/bin/te config set --global toolprune=off`.
 
-If cost is the worry, say where the tokens go and how to spend fewer. zeph spends extra tokens on subagents and review panels. Rerun `/setup-zeph` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/pilot` for work that needs rigor.
+Skills wait for the user to type them. Only `/setup` and `/failure-map` also load from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+
+If cost is the worry, say where the tokens go and how to spend fewer. zeph spends extra tokens on subagents and review panels. Rerun `/setup` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/pilot` for work that needs rigor.
 
 zeph works in any agent harness. Skills use neutral terms, and the [harness map](../../docs/harness.md) translates each one for every harness it covers. A step with no equivalent in the user's harness is skipped with a one-line note. Claude Code prefixes commands, such as `/zeph:pilot`.
 
@@ -95,7 +98,7 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Vet a performance number before reporting or acting on it | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 | Run a large or cross-cutting change, or one to review after stepping away | [`/figure-it-out`](../figure-it-out/SKILL.md) |
 | Keep a decision log during a run, and review it afterward | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
-| Pick a model for each role and a reasoning budget | [`/setup-zeph`](../setup-zeph/SKILL.md) |
+| Pick a model for each role and a reasoning budget | [`/setup`](../setup/SKILL.md) |
 | Turn their own working habits into a personal mode skill | [`/automate-me`](../automate-me/SKILL.md) |
 | Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
@@ -142,9 +145,9 @@ Principles are one-rule skills that `/pilot` reads and cites in its replies. The
 |---|---|
 | The mode stopped applying after a few turns | Start each task with `/pilot`. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | The rule from `/setup-zeph` applies to new chats. Start one. |
+| A new model choice had no effect | The rule from `/setup` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Only `/setup-zeph` loads from the user's words. The others load when the user types them or when `/pilot` runs them, and it doesn't run every skill. |
+| A skill didn't load on its own | Only `/setup` and `/failure-map` load from the user's words. The others load when the user types them or when `/pilot` runs them, and it doesn't run every skill. |
 | Parallel agents overwrote each other | Give each agent its own worktree, or run them as isolated subagents, which each get their own checkout. |
 | An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |

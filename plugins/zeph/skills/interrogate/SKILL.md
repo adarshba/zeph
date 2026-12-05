@@ -20,6 +20,8 @@ Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes.
 
 > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
+An adversary that times out, fails or returns nothing is retried once, in a fresh subagent with the same brief. If the retry fails the same way, it is "not run". Never count it as zero findings.
+
 ## Verify
 
 Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
@@ -31,3 +33,4 @@ Skip arena Phases C, D, and E. Adversaries find different failures, so the verdi
 - **Intent**: the restatement.
 - **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
 - **Dropped**: for each adversary, the count of dropped findings and why.
+- **Not run**: each adversary that failed its retry, with the error. Its scope is unchecked.

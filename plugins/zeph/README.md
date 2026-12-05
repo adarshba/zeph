@@ -4,6 +4,32 @@
 
 if you want to go fast, go deep first. zeph is one skill set for claude code, codex and any other agent harness. a router, [`/pilot`](./skills/pilot/SKILL.md), picks a playbook for your task, and every change gets proven before it's called done.
 
+## start here
+
+after [installing](#install), you need three commands:
+
+| command | use it to |
+|---|---|
+| [`/zeph:pilot`](./skills/pilot/SKILL.md) | do a task |
+| [`/zeph:help`](./skills/help/SKILL.md) | ask what to type |
+| [`/zeph:setup`](./skills/setup/SKILL.md) | pick your models, once |
+
+say what you want, and what done looks like:
+
+```
+/zeph:pilot the export button downloads an empty file. fix it. done means a failing test now passes.
+/zeph:pilot add a --json flag to status. done means the text output is unchanged.
+/zeph:pilot why is the nightly job slow? change nothing. done means you name the slow step and its time.
+/zeph:pilot check on pr 123. done means ci is green and every comment has a reply.
+/zeph:pilot write an rfc for moving sessions to redis. done means it has no open questions.
+```
+
+every other skill is pilot's toolbox. it picks one up when a step needs it, so you don't have to learn them.
+
+- **you need** python 3.10+ for the hooks, `gh` for the pr playbooks and `bun` for the github pr watcher.
+- **in the background**, on claude code only, [hooks](#background-hooks-tokeneconomizer) watch for stuck loops, which can cost a small model call, and propose tool deny rules.
+- **other agents** drop the `zeph:` prefix.
+
 ![zeph's pilot fixing a failing test](../../docs/demo.gif)
 
 a real run: pilot picks the bug-fix playbook, fixes an off-by-one, tests go 2/3 → 3/3.
@@ -12,7 +38,7 @@ a few skills you won't find elsewhere:
 
 - [`/benny`](./automations/benny/README.md) triages a production alert and writes the rca.
 - [`/failure-map`](./skills/failure-map/SKILL.md) maps every exit of an endpoint, with its status, severity and log line, before you write it.
-- [`/ui`](./skills/ui/SKILL.md) builds or restyles a ui, then reviews it against interface guidelines.
+- [`/ui`](./skills/ui/SKILL.md) builds, cleans up or restyles a ui, then reviews it against interface guidelines.
 - [`/doc`](./skills/doc/SKILL.md) writes rfcs, design docs and runbooks with every claim traced to the code.
 - [`/interrogate`](./skills/interrogate/SKILL.md) sends reviewers with different lenses to break a diff.
 
@@ -43,12 +69,12 @@ skills use neutral terms, and the [harness map](./docs/harness.md) translates ea
 
 two steps:
 
-1. run [`/setup-zeph`](./skills/setup-zeph/SKILL.md), pick a reasoning budget, and choose which models you want.
+1. run [`/setup`](./skills/setup/SKILL.md) and pick a reasoning budget. change a model only if you want to.
 2. use [`/pilot`](./skills/pilot/SKILL.md) whenever you're doing anything that requires rigor.
 
 new here? the [zeph guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/help`](./skills/help/SKILL.md).
 
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus at high effort, and no role runs above xhigh. fable runs only when you name it. the default panel is three opus seats with different lenses. [`/setup-zeph`](./skills/setup-zeph/SKILL.md) changes any of it.
+that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus at high effort, and no role runs above xhigh. fable runs only when you name it. the default panel is three opus seats with different lenses. [`/setup`](./skills/setup/SKILL.md) changes any of it.
 
 ## usage
 
@@ -144,12 +170,12 @@ a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so 
 | [`/benny`](./automations/benny/README.md) | a production alert fired or an incident needs its rca. triages read-only and drafts one thread verdict, or the full rca with five whys. set up with `/setup-benny`. |
 | [`/blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
 | [`/architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
-| [`/failure-map`](./skills/failure-map/SKILL.md) | you're writing, changing, or reviewing an endpoint, webhook, or handler. maps every exit with its failure category, status, severity, and log line before code, and checks that a dev can find each failure from one id. |
+| [`/failure-map`](./skills/failure-map/SKILL.md) | you're writing, changing, or reviewing an endpoint, webhook, or handler. maps every exit with its failure category, status, severity, and log line before code, and checks that a dev can find each failure from one id. also loads on its own when you work on or discuss one. |
 | [`/arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
 | [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want reviewers with different lenses to try to break it, keeping only findings a run proves. |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
-| [`/setup-zeph`](./skills/setup-zeph/SKILL.md) | you want to pick which models zeph uses per role. detects your models and writes a config rule. |
+| [`/setup`](./skills/setup/SKILL.md) | you want to pick which models zeph uses per role. detects your models, writes a config rule, then offers optional extras. |
 | [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
 | [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
 | [`/teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
@@ -168,7 +194,7 @@ a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so 
 | [`/bro`](./skills/bro/SKILL.md) | you want the last message restated in plain human language, no jargon. |
 | [`/technical-writing`](./skills/technical-writing/SKILL.md) | layered prose standard (Diátaxis + Google developer style + STE + Global English) for docs, readmes, PR descriptions, commit messages. |
 | [`/doc`](./skills/doc/SKILL.md) | you need a whole rfc, design doc, architecture write-up, or runbook. traces every claim to the code, draws one diagram, settles each open question, and has a fresh reviewer check the claims. |
-| [`/ui`](./skills/ui/SKILL.md) | you're building or restyling a ui and want a deliberate visual direction, or want a ui or accessibility review. reports `file:line` findings against interface guidelines. |
+| [`/ui`](./skills/ui/SKILL.md) | you're building, cleaning up or restyling a ui and want a deliberate visual direction, or want a ui or accessibility review. reports `file:line` findings against interface guidelines. |
 
 </details>
 
@@ -294,9 +320,34 @@ most harnesses already have a great plan mode which works great with zeph. but p
 
 type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through zeph underneath. you keep zeph as the base and end up with your own routing skill alongside `pilot`.
 
-models are configurable too. type [`/setup-zeph`](./skills/setup-zeph/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
+models are configurable too. type [`/setup`](./skills/setup/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
 
 when a default changes, a rule written before the change still pins the old value. delete that role's line to pick up the new default.
+
+## background hooks: tokeneconomizer
+
+on Claude Code, zeph also runs the hooks of [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (MIT, vendored in `lib/`, see [UPSTREAM.md](lib/UPSTREAM.md)). There is no slash command. The hooks:
+
+- inject repo facts learned from earlier sessions, when `microskills` is on (off by default).
+- redirect a turn that looks stuck in a failing loop, when `loopguard` is on (on by default). A small model call through your `claude` CLI judges the turn, and that call counts toward your usage.
+- propose deny rules for tools a repo's sessions never use (`toolprune`). Its default is `propose`: nothing is written until you apply them. `toolprune=auto` writes them to `.claude/settings.local.json` by itself.
+
+state lives in `~/.tokeneconomizer`; set `TOKENECONOMIZER_HOME` to move it. The hooks need Python 3.10 or newer. Without one they do nothing.
+
+run the command line as `~/.tokeneconomizer/bin/te` (the launcher appears after the first session starts):
+
+```sh
+~/.tokeneconomizer/bin/te config show                          # each mechanism, on or off
+~/.tokeneconomizer/bin/te toolprune                            # what it proposes for this repo
+~/.tokeneconomizer/bin/te toolprune apply                      # write those deny rules
+~/.tokeneconomizer/bin/te config set --global loopguard=off    # stuck-loop guard off
+~/.tokeneconomizer/bin/te config set --global toolprune=off    # tool pruning off
+TE_DISABLE=1                                                   # environment: every hook answers {} at once
+```
+
+without `--global`, `config set` changes only the repository you are in.
+
+do not also install the standalone tokeneconomizer plugin. Both would run the same hooks and share one state directory.
 
 ## license
 

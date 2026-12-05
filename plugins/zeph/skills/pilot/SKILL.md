@@ -93,7 +93,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use the delegate agent for any subagent you spawn directly inside a playbook step.** The chat that receives `/pilot` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own subagent type. Respect it.
 
-**Defaults for every subagent spawn.** In the background, not read-only (a read-only subagent loses MCP), file pointers not inlined context, and an explicit model per role, project workers included. `/setup-zeph` writes the models rule, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model`. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`.
+**Defaults for every subagent spawn.** In the background, not read-only (a read-only subagent loses MCP), file pointers not inlined context, and an explicit model per role, project workers included. `/setup` writes the models rule, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model. The harness map says what to pass for it. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`.
 
 - Code, prose, and judgment: `opus high`.
 - Trivial mechanical edits: `opus high`.
@@ -101,7 +101,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Fable runs only when the user names it for this task.** Difficulty alone never qualifies.
 
-**Match the level to the job.** Start from the role's line or default; the `/setup-zeph` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `opus high` by default. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then omit `model`. Say so.
+**Match the level to the job.** Start from the role's line or default; the `/setup` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `opus high` by default. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then `inherit-parent`. Say so.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt in a fresh subagent with a different lens.
 

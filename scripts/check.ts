@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -159,6 +159,45 @@ const fullGates: Gate[] = [
         ...(await failure(["npm", "install", "--no-audit", "--no-fund", "--no-package-lock"], cwd)),
         ...(await failure(["npm", "test"], cwd, { TMPDIR: realpathSync(tmpdir()) })),
       ];
+    },
+  },
+  {
+    name: "tokeneconomizer hook",
+    run: async () => {
+      const scratch = mkdtempSync(join(tmpdir(), "te-gate-"));
+      try {
+        const home = join(scratch, "state");
+        const repo = join(scratch, "repo");
+        mkdirSync(repo);
+        const payload = { hook_event_name: "SessionStart", session_id: "gate", cwd: repo, source: "startup" };
+        const proc = Bun.spawn([join(plugin, "scripts/te-hook")], {
+          stdin: new Blob([JSON.stringify(payload)]),
+          stdout: "pipe",
+          stderr: "pipe",
+          env: { ...process.env, HOME: scratch, TE_CORE_PATH: "", TOKENECONOMIZER_HOME: home },
+        });
+        const [stdout, stderr, code] = await Promise.all([
+          new Response(proc.stdout).text(),
+          new Response(proc.stderr).text(),
+          proc.exited,
+        ]);
+        const json: unknown = (() => {
+          try {
+            return JSON.parse(stdout);
+          } catch {
+            return undefined;
+          }
+        })();
+        const launcherWritten = existsSync(join(home, "bin/te"));
+        return [
+          ...(code === 0 ? [] : [`te-hook exited ${code}`, stderr.trim().slice(-400)]),
+          ...(json && typeof json === "object" ? [] : [`te-hook printed no JSON: ${stdout.trim().slice(0, 200)}`]),
+          ...(launcherWritten ? [] : ["core did not load: the fail-open {} came back and no bin/te was written"]),
+          ...(existsSync(join(home, "errors.log")) ? ["core raised errors: see errors.log"] : []),
+        ];
+      } finally {
+        rmSync(scratch, { recursive: true, force: true });
+      }
     },
   },
   {
