@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Automate me
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 

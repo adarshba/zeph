@@ -69,7 +69,7 @@ elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Each harness slugs the repo path its own way; see docs/harness.md. Claude Code
+# Each harness slugs the repo path its own way; see ../references/harness.md. Claude Code
 # also gives a session started inside a worktree its own folder, named for the
 # worktree's path.
 cursor_slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')

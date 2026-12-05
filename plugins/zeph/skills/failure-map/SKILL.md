@@ -5,7 +5,7 @@ description: "Use when writing, changing, reviewing or discussing an endpoint, w
 
 # Failure map
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 ## Scale to the ask
 

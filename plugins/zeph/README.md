@@ -2,7 +2,7 @@
 
 [![check](https://github.com/adarshba/zeph/actions/workflows/check.yml/badge.svg)](https://github.com/adarshba/zeph/actions/workflows/check.yml)
 
-if you want to go fast, go deep first. zeph is one skill set for claude code, codex and any other agent harness. a router, [`/pilot`](./skills/pilot/SKILL.md), picks a playbook for your task, and every change gets proven before it's called done.
+if you want to go fast, go deep first. zeph is one skill set for claude code and every other harness its [harness map](./skills/pilot/references/harness.md) covers. a router, [`/pilot`](./skills/pilot/SKILL.md), picks a playbook for your task, and every change gets proven before it's called done.
 
 ## start here
 
@@ -59,7 +59,9 @@ npx skills add adarshba/zeph
 
 claude code installs a cached copy, so after you change zeph, run `claude plugin update zeph@zeph` and start a new session.
 
-skills use neutral terms, and the [harness map](./docs/harness.md) translates each one for every supported harness. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
+a skills-only install copies the skill folders and nothing else. it has no background hooks, no `te` command line, no `pilot-agent` or Comment Sicko subagent, no `zeph:` prefix, no guide and no plugin readme, so the guide links in `/help` don't resolve there.
+
+skills use neutral terms, and the [harness map](./skills/pilot/references/harness.md) translates each one for the harnesses it has a column for. any other agent, codex included, gets the skills with no map of its terms. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
 
 **fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can parallelize with confidence. start multiple agents with `/pilot` and trust that they'll apply rigorous engineering principles to their work.
 
@@ -224,7 +226,7 @@ help:              /help which skill should i use to review this branch?
 
 zeph also ships the delegate agent, [`pilot-agent`](./agents/pilot-agent.md), as the wrapper for delegates spawned during a run. it reads `pilot` in full, including its inline principles index, before doing any work. substituting a general-purpose subagent skips that read and drifts. do not spawn `pilot-agent` to run the playbook itself.
 
-zeph also ships [Comment Sicko](./agents/comment-sicko.md), the comment reviewer in the [harness map](./docs/harness.md). it deletes noise comments and flags code that needs a reshape. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+zeph also ships [Comment Sicko](./agents/comment-sicko.md), the comment reviewer in the [harness map](./skills/pilot/references/harness.md). it deletes noise comments and flags code that needs a reshape. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
 
 ## principles
 
@@ -237,7 +239,7 @@ a few things `pilot` references but doesn't bundle:
 - the cleanup pass before a commit.
 - the app-driving skill, for clis, tuis, browsers, electron, and web.
 
-the [harness map](./docs/harness.md) names where each one comes from in your harness. install those alongside zeph if you want the full set.
+the [harness map](./skills/pilot/references/harness.md) names where each one comes from in your harness. install those alongside zeph if you want the full set.
 
 ## make it yours
 

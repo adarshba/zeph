@@ -1,6 +1,8 @@
 # Harness map
 
-zeph skills name things the way any agent harness can read them. Read this file once per session, find your harness's column, and use its value wherever a skill uses the term on the left. `<zeph>` is the folder that holds `skills/`, `automations/` and `docs/`. A term with no value in your column has no equivalent: put one line in your reply, `Skipped in <harness>: <step>. <reason>.`, then go on to the next step. When a later step needs what the skipped step made, leave a placeholder and name it in that line. Never pass a field or value the tool schema rejects.
+zeph skills name things in neutral terms, and this map covers Claude Code and Cursor. Read this file once per session, find your harness's column, and use its value wherever a skill uses the term on the left. `<zeph>` is the plugin folder that holds `skills/`, `automations/` and `docs/`. A term with no value in your column has no equivalent: put one line in your reply, `Skipped in <harness>: <step>. <reason>.`, then go on to the next step. When a later step needs what the skipped step made, leave a placeholder and name it in that line. Never pass a field or value the tool schema rejects.
+
+A skills-only install (`npx skills add`) has no `<zeph>`: every skill folder, benny's included, sits beside `pilot/`, so read a `<zeph>` skill path as that sibling folder. It installs no agents or hooks either, and its commands take no `zeph:` prefix. For the delegate agent, spawn a general-purpose subagent whose brief starts by reading pilot's `SKILL.md`. The comment reviewer has no equivalent.
 
 ## Tools
 

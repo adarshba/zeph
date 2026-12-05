@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Arena
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Open the todo list with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 

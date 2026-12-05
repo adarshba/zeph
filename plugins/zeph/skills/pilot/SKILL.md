@@ -8,7 +8,7 @@ color: yellow
 
 # Pilot
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](references/harness.md) once per session before you follow this skill.
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `pilot-agent` prompt.
 
@@ -26,7 +26,7 @@ The remaining triggers live only here:
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → the cleanup pass before a commit. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → the app-driving skill.
-- Visual or UI design, or UI and accessibility review → **ui**. React component API design → **vercel-composition-patterns**, which ships outside zeph: use it only when installed, otherwise name it from [the README's companion skills](../../README.md#companion-skills) and continue.
+- Visual or UI design, or UI and accessibility review → **ui**. React component API design → **vercel-composition-patterns**, which ships outside zeph: use it only when installed, otherwise name its install command, `npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns`, and continue.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not the harness's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits. Posting or answering any review comment → `references/review-comments.md`.

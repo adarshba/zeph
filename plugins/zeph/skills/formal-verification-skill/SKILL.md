@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Formal verification skill
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Pick one mode from the request, then read its file in full and follow it. When the request names neither, create if the project has no formal verification skill, and ask which if it has one.
 

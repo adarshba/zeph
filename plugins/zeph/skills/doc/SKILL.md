@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Doc
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Write for a reader who skims a fifth of the page. Every claim comes from the code or a primary source you read in this task.
 

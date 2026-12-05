@@ -5,7 +5,7 @@ description: Set up zeph. Pick a reasoning budget, write the rule that sets zeph
 
 # Setup
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Write the models rule, an always-applied rule that sets zeph's model per role. The setup section of the harness map gives its path, its frontmatter, and how to detect models.
 
@@ -59,7 +59,7 @@ Show every role with its model, and each line step 2 dropped. Say the rule appli
 
 ### 6. State what runs in the background
 
-On Claude Code only, say this once. It is a statement, not a question.
+On a Claude Code plugin install only, say this once. It is a statement, not a question.
 
 > zeph's hooks run from your first session. A stuck-loop guard may spend a small model call, and tool pruning proposes deny rules but writes none until you apply them. Turn them off for every repository with `~/.tokeneconomizer/bin/te config set --global loopguard=off` and `~/.tokeneconomizer/bin/te config set --global toolprune=off`.
 

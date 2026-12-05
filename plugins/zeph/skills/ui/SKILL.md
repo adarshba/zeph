@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # UI
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Adapted from anthropics/skills frontend-design (Apache-2.0, 41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f); modified: condensed and merged with interface review. License: [LICENSE-frontend-design.txt](./LICENSE-frontend-design.txt).
 

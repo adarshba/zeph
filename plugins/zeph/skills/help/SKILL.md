@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 # Help
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Answer the user's question about zeph, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a zeph run spends real tokens, so let them send the prompt.
 
 A message that asks for work, such as "use zeph to fix this bug", is not a help question. Read [`pilot`](../pilot/SKILL.md), do the work under it, and mention once that `/pilot` covers one task, so they start the next one with it.
 
-This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, so give the user the file's absolute path.
+This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, so give the user the file's absolute path. A skills-only install has no plugin README and no guide, so read and link those at https://github.com/adarshba/zeph/tree/main/plugins/zeph instead.
 
 ## Find out what they need
 
@@ -41,14 +41,14 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 2. Run [`/setup`](../setup/SKILL.md). It asks for a reasoning budget and writes the models rule, with the default model for each role unless the user asks for changes. The rule applies to new chats. Then it asks once about the optional extras: a verification skill, a formal verification skill, an automation scan and the advisor setup. An extra changes nothing without a yes.
 3. Start a real task with `/pilot`, a goal, and a check that can pass or fail.
 
-On Claude Code, hooks run from the first session: a stuck-loop guard that may spend a small model call, and tool pruning that proposes deny rules and writes none until the user applies them.
+On a Claude Code plugin install, hooks run from the first session: a stuck-loop guard that may spend a small model call, and tool pruning that proposes deny rules and writes none until the user applies them.
 Turn them off for every repository with `~/.tokeneconomizer/bin/te config set --global loopguard=off` and `~/.tokeneconomizer/bin/te config set --global toolprune=off`.
 
 Skills wait for the user to type them. Only `/setup` and `/failure-map` also load from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 If cost is the worry, say where the tokens go and how to spend fewer. zeph spends extra tokens on subagents and review panels. Rerun `/setup` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/pilot` for work that needs rigor.
 
-zeph works in any agent harness. Skills use neutral terms, and the [harness map](../../docs/harness.md) translates each one for every harness it covers. A step with no equivalent in the user's harness is skipped with a one-line note. Claude Code prefixes commands, such as `/zeph:pilot`.
+Skills use neutral terms, and the [harness map](../pilot/references/harness.md) translates each one for the harnesses it has a column for. A step with no equivalent there is skipped with a one-line note. Claude Code prefixes commands, such as `/zeph:pilot`.
 
 ## Start a task with `/pilot`
 
@@ -59,7 +59,7 @@ zeph works in any agent harness. Skills use neutral terms, and the [harness map]
 - `/pilot` attaches the skill to one message. It fades as the chat moves on.
 - Start each new task with `/pilot` to keep it on.
 
-Link the harness's skills docs when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `/pilot` already uses the delegate agent for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it as the delegate agent.
+Mid-chat, "new task" makes the mode match a fresh playbook. `/pilot` already uses the delegate agent for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it as the delegate agent.
 
 ## Pick a skill
 
@@ -68,6 +68,9 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | The user wants to | Skill |
 |---|---|
 | Do any non-trivial task with rigor | [`/pilot`](../pilot/SKILL.md) |
+| Triage a production alert and draft the verdict for its thread | `/benny` |
+| Write the RCA for an incident | `/benny incident` |
+| Set benny up, or change its environment file | `/benny setup` |
 | Check that the agent understood their goal and the problem before it starts | [`/in-your-own-words`](../in-your-own-words/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`/sharpen`](../sharpen/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`/sharpen reframe`](../sharpen/SKILL.md) |
@@ -104,7 +107,9 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
 | Find their way around zeph | `/help` |
 | Build or restyle a UI with a deliberate visual direction, or review one for UI or accessibility issues | [`/ui`](../ui/SKILL.md) |
-| Shape a React component's API | `vercel-composition-patterns`. It ships outside zeph; the [README's companion skills](../../README.md#companion-skills) has the install command |
+| Shape a React component's API | `vercel-composition-patterns`. It ships outside zeph: `npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns` |
+
+benny is the one skill the plugin keeps outside this folder. The [harness map](../pilot/references/harness.md) gives its path.
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description.
 

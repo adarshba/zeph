@@ -2,7 +2,7 @@
 
 [![check](https://github.com/adarshba/zeph/actions/workflows/check.yml/badge.svg)](https://github.com/adarshba/zeph/actions/workflows/check.yml)
 
-One skill set for Claude Code, Codex and Cursor. A router, `/zeph:pilot`, picks a playbook for your task, and every change gets proven before it's called done.
+One skill set for Claude Code and Cursor. A router, `/zeph:pilot`, picks a playbook for your task, and every change gets proven before it's called done.
 
 ## Start here
 
@@ -42,7 +42,7 @@ A few skills you won't find elsewhere:
 - [`doc`](plugins/zeph/skills/doc/SKILL.md) writes RFCs, design docs and runbooks with every claim traced to the code.
 - [`interrogate`](plugins/zeph/skills/interrogate/SKILL.md) sends reviewers with different lenses to break a diff.
 
-Skills use neutral terms, and [`docs/harness.md`](plugins/zeph/docs/harness.md) maps them to each harness.
+Skills use neutral terms, and [`harness.md`](plugins/zeph/skills/pilot/references/harness.md) maps them to Claude Code and Cursor.
 
 ## Install
 
@@ -61,6 +61,8 @@ Codex, Cursor and other agents, skills only:
 npx skills add adarshba/zeph
 ```
 
+A skills-only install copies the skill folders and nothing else. It has no background hooks, no `te` command line, no `pilot-agent` or `comment-sicko` subagent, no `zeph:` prefix, no guide and no plugin README, so the guide links in `/help` don't resolve there. The harness map covers Claude Code and Cursor only; Codex and other agents get the skills with no map of their terms.
+
 The [plugin README](plugins/zeph/README.md) lists every skill.
 
 Claude Code installs a cached copy. After you change a skill, run `claude plugin update zeph@zeph` and start a new session. While editing, `claude --plugin-dir plugins/zeph` loads the working copy directly.
@@ -73,10 +75,22 @@ Claude Code installs a cached copy. After you change a skill, run `claude plugin
 | `plugins/zeph/skills/pilot/playbooks/` | The playbooks `/zeph:pilot` routes to |
 | `plugins/zeph/automations/benny/` | benny: production alert triage and incident RCA |
 | `plugins/zeph/agents/` | Subagents: `pilot-agent`, `comment-sicko` |
-| `plugins/zeph/docs/` | The guide and the harness map |
+| `plugins/zeph/docs/` | The guide |
 | `plugins/zeph/hooks/`, `plugins/zeph/scripts/`, `plugins/zeph/lib/` | TokenEconomizer's hooks, launchers and vendored package |
 | `scripts/check.ts` | The repository check |
 | `tests/statechart/` | Tests for the statechart scripts |
+
+## Configuration
+
+Anything that names real systems lives outside the repository, in `~/.config/zeph/`. Each file is optional; skills fall back to the repo's own conventions without it.
+
+| File | Holds |
+|---|---|
+| `benny.md` | Alert channel, topology and data sources, written by `/zeph:benny setup` |
+| `pr.md` | PR house format, forges and single-commit repositories |
+| `docs.md` | Where each kind of doc is published |
+| `api.md` | Log store, API spec and status rules for `failure-map` |
+| `deny.txt` | Terms `bun run check` refuses to find in the repository |
 
 ## Background hooks
 
@@ -86,7 +100,7 @@ On Claude Code, zeph also runs [TokenEconomizer](https://github.com/microsoft/To
 
 ```sh
 bun install
-bun run check        # manifests, names, frontmatter, links, harness-neutral prose, the two READMEs
+bun run check        # manifests, names, frontmatter, links, harness-neutral prose, deny list, the two READMEs
 bun run check:full   # plus the bundled script tests, the TokenEconomizer hook and a live routing smoke
 ```
 

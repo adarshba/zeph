@@ -10,8 +10,8 @@ benny triages production alerts. it investigates each alert read-only, finds the
 
 ## set it up
 
-1. run `/benny setup`. it asks about your alert channel, topology, data sources and known patterns, and writes `~/.config/zeph/benny.md` from [`environment.example.md`](./templates/environment.example.md).
+1. run `/benny setup`. it asks about your alert channel, topology, data sources and known patterns, and writes `~/.config/zeph/benny.md` from [`environment.example.md`](./skills/benny/templates/environment.example.md).
 2. it dry-runs `/benny` on your latest alert, posting nothing, so you can check the verdict.
-3. optionally, let it schedule unattended triage with [`triage-prompt.md`](./templates/triage-prompt.md).
+3. optionally, let it schedule unattended triage with [`triage-prompt.md`](./skills/benny/templates/triage-prompt.md).
 
 the environment file names real systems, so it stays outside every repository.

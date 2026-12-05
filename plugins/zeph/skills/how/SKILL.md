@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # How
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Explore the codebase to answer "how does X work?" questions.
 

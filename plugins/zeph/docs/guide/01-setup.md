@@ -11,7 +11,7 @@ In Claude Code, run:
 /plugin install zeph@zeph
 ```
 
-Claude Code prefixes plugin commands, so each command in this guide takes a `zeph:` prefix there, such as `/zeph:setup`. The [harness map](../harness.md) covers the other differences between harnesses.
+Claude Code prefixes plugin commands, so each command in this guide takes a `zeph:` prefix there, such as `/zeph:setup`. The [harness map](../../skills/pilot/references/harness.md) covers the other differences between harnesses.
 
 ## Pick your models
 
@@ -27,7 +27,7 @@ The defaults are the same as the `large` budget. Every role runs on Opus at `hig
 
 You only override what you care about. A role with no line in the rule keeps the skill's default. To restore a default, delete that role's line. A rerun of `/setup` keeps any role whose model differs from the default. When a default changes, a rule written before the change still pins the old value. Delete that role's line to pick up the new default.
 
-You might be wondering what happens if you use Auto. Set a role to `inherit-parent` or `auto` and its subagent runs on your parent chat model. The [harness map](../harness.md) says how. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
+You might be wondering what happens if you use Auto. Set a role to `inherit-parent` or `auto` and its subagent runs on your parent chat model. The [harness map](../../skills/pilot/references/harness.md) says how. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
 
 ## Pick the optional extras, or don't
 

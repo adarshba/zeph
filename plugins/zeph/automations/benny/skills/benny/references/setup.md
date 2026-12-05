@@ -1,6 +1,6 @@
 # Setup benny
 
-Write `~/.config/zeph/benny.md`, the file benny's triage and incident modes read for everything specific to one environment. Start from [`environment.example.md`](../../../templates/environment.example.md). It lives outside the repository because it names real systems.
+Write `~/.config/zeph/benny.md`, the file benny's triage and incident modes read for everything specific to one environment. Start from [`environment.example.md`](../templates/environment.example.md). It lives outside the repository because it names real systems.
 
 ## Steps
 
@@ -17,4 +17,4 @@ Write `~/.config/zeph/benny.md`, the file benny's triage and incident modes read
 
 ## Unattended triage (optional)
 
-Offer once to run benny on every new alert. The run must reach the operator's machine, because it reads `~/.config/zeph/benny.md`. Use the local poll the harness map names, every few minutes, with the poll form of [`triage-prompt.md`](../../../templates/triage-prompt.md); a thread that already holds a benny verdict is skipped, so overlapping polls never post twice. A harness with event-driven automations can send one alert's coordinates instead. Unattended posting needs the operator's explicit yes, recorded in the Rules section.
+Offer once to run benny on every new alert. The run must reach the operator's machine, because it reads `~/.config/zeph/benny.md`. Use the local poll the harness map names, every few minutes, with the poll form of [`triage-prompt.md`](../templates/triage-prompt.md); a thread that already holds a benny verdict is skipped, so overlapping polls never post twice. A harness with event-driven automations can send one alert's coordinates instead. Unattended posting needs the operator's explicit yes, recorded in the Rules section.

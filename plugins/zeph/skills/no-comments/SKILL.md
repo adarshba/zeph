@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # No comments
 
-Read [the harness map](../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
 
 Spawn Comment Sicko. Act on accepted findings.
 

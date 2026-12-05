@@ -2,7 +2,7 @@
 
 Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas.
 
-Read [the harness map](../../../docs/harness.md) once per session before you follow this skill.
+Read [the harness map](../references/harness.md) once per session before you follow this skill.
 
 Make the compiler reject impossible states, mismatched primitives, and unhandled variants.
 
