@@ -24,7 +24,6 @@ changed course; `shadow` computes and logs every decision without acting on any 
 """
 import hashlib
 import os
-import shlex
 import time
 import traceback
 
@@ -32,7 +31,7 @@ from .. import loopguard
 from ..trace import droid as droid_trace
 from . import denylist, fold, history, hookqueue, repomap, repos, sidecall
 from .hosts import merge_outputs
-from .paths import ensure_launcher, launcher_path
+from .paths import ensure_launcher, launcher_command
 
 TURN_HISTORY = 200
 
@@ -84,8 +83,7 @@ class LiveController:
             return f"/te {name}"                 # registered by the Pi extension
         if self.host.name == "codex":
             return f"$tokeneconomizer:{name}"    # the plugin's Codex skills
-        te = (shlex.quote(launcher_path(self.ctx.env).replace(os.sep, "/"))    # not on PATH
-              if self.host.name == "claude" else "te")
+        te = launcher_command(self.ctx.env) if self.host.name == "claude" else "te"
         return f"{te} --host {self.host.name} {name}"
 
     def _log(self, kind, **fields):

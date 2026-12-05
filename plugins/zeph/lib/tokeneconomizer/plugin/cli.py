@@ -59,7 +59,7 @@ from . import (accounting, denylist, fold, history, hosts, paths, repomap, repos
                toolcheck)
 from .config import canonical, unset_config, write_config
 from .context import LiveContext
-from .paths import state_root
+from .paths import launcher_command, state_root
 
 
 def _ctx(args, env=None, session_id=None):
@@ -115,7 +115,7 @@ def _session_note(ctx, env=None):
     if pin is None or pin.key == ctx.repo.key:
         return None
     return (f"this {ctx.host.name} session started in {pin.root} and is recorded under "
-            f"{pin.label} (`te --cwd {pin.root} status`)")
+            f"{pin.label} (`{launcher_command(env)} --cwd {pin.root} status`)")
 
 
 # ---- status / microskills ------------------------------------------------------------------
@@ -443,7 +443,7 @@ def _toolprune_show(ctx, unt):
             print("note: the catalog `toolprune refresh-catalog` recorded joins this repository's "
                   "evidence from its next session.")
         else:
-            print(f"note: without `te --host {host} toolprune refresh-catalog` only "
+            print(f"note: without `{launcher_command()} --host {host} toolprune refresh-catalog` only "
                   + ("deferred and observed" if host == "claude" else "observed")
                   + " tools are known, which leaves the always-loaded tools out of the evidence.")
     return 0
@@ -592,7 +592,7 @@ def cmd_repomap(args):
         print(f"no map cached for {ctx.repo.label}" + (f": {st['error']}" if st.get("error")
                                                       else ""))
         if ctx.config.repomap == "off":
-            print("the map is off; turn it on with `te config set repomap=on`")
+            print(f"the map is off; turn it on with `{launcher_command()} config set repomap=on`")
         return 1 if args.action == "refresh" else 0
     current = st.get("commit") == repomap.head_commit(ctx.repo.root)
     print(f"{ctx.repo.label}: ~{st['chars'] // 4} tokens (budget {st.get('tokens_budget')}), "
@@ -680,7 +680,7 @@ def cmd_config(args):
         k, v = kv.split("=", 1)
         updates[k.strip()] = v.strip()
     if not updates:
-        print("nothing to set: give KEY=VALUE (see `te config show` for the keys)")
+        print(f"nothing to set: give KEY=VALUE (see `{launcher_command()} config show` for the keys)")
         return 2
     try:
         cur = write_config(path, updates)
@@ -763,8 +763,8 @@ def cmd_history(args):
         print(f"not imported: {res['reason']}")
         return 1
     print(f"imported {res['imported']} earlier session(s) of {ctx.repo.label}"
-          + (f"; stopped at its time budget with {res['left']} to go (`te history import` "
-             f"resumes)" if res["state"] == "partial" else ""))
+          + (f"; stopped at its time budget with {res['left']} to go (`{launcher_command()} "
+             f"history import` resumes)" if res["state"] == "partial" else ""))
     return 0
 
 
@@ -807,14 +807,16 @@ def cmd_repos(args):
         return 0
     if args.action == "merge":
         if not args.keys or len(args.keys) > 2:
-            print("usage: te repos merge KEY [INTO] (keys as `te repos` lists them)")
+            print(f"usage: {launcher_command()} repos merge KEY [INTO] (keys as `{launcher_command()} "
+                  f"repos` lists them)")
             return 2
         # A key names one directory in `repos/`: `.`, `""` or a path would name `repos/`
         # itself, or somewhere else, and the merge would set all of it aside.
         bad = [k for k in args.keys if k in ("", ".", "..") or os.path.basename(k) != k
                or "/" in k or "\\" in k]
         if bad:
-            print(f"not a state directory key: {bad[0]!r} (keys as `te repos` lists them)")
+            print(f"not a state directory key: {bad[0]!r} (keys as `{launcher_command()} repos` "
+                  f"lists them)")
             return 2
         src = args.keys[0]
         if not os.path.isdir(os.path.join(repos.repos_dir(root), src)):
@@ -866,8 +868,8 @@ def cmd_repos(args):
         for n in row["notes"]:
             print(f"  note         {n}")
     if any(row["pruned"] for row in rows):
-        print("\n`te toolprune show` in a checkout lists what was left out there, and "
-              "`te toolprune restore` gives it back")
+        print(f"\n`{launcher_command()} toolprune show` in a checkout lists what was left out there, "
+              f"and `{launcher_command()} toolprune restore` gives it back")
     if merged:
         print(f"\n{merged} earlier state director{'y' if merged == 1 else 'ies'} merged into "
               f"the above, kept under {os.path.join(root, 'merged')}")
@@ -876,7 +878,7 @@ def cmd_repos(args):
 
 def cmd_probe(args):
     if args.host != "copilot":
-        print("the probe runs on Copilot only so far: `te --host copilot probe`")
+        print(f"the probe runs on Copilot only so far: `{launcher_command()} --host copilot probe`")
         return 2
     from . import probe
     return probe.run(sessions=args.sessions, model=args.model, keep=args.keep)
@@ -974,8 +976,8 @@ def cmd_doctor(args):
     if note:
         print(f"home        {note}")
     if repos.needs_migration(root):
-        print("state       recorded by an earlier version and not yet migrated: `te repos "
-              "migrate` (runs by itself at the next session start)")
+        print(f"state       recorded by an earlier version and not yet migrated: `{launcher_command()} "
+              f"repos migrate` (runs by itself at the next session start)")
     py = repomap.find_python(ctx)
     print(f"repomap     {ctx.config.repomap}; " + (f"aider found ({py})" if py else
           "no Python with aider found (pip install aider-chat, or set repomap_python)"))

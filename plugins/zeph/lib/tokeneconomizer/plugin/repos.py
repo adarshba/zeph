@@ -35,7 +35,7 @@ from ..names import repo_filename
 from . import denylist
 from . import hosts as hosts_mod
 from .paths import (BY_PATH, BY_REMOTE, RepoId, _slug, digest, home_dir, is_git_entry,
-                    normalize_remote, origin_url, repo_identity, state_root)
+                    launcher_command, normalize_remote, origin_url, repo_identity, state_root)
 from .store import Store
 
 INDEX = "index.json"
@@ -855,8 +855,8 @@ def listing(root, env=None, current=None):
                     cwds.add(rec["cwd"])
         notes = []
         if key not in (idx.get("checked") or {}) and idx.get("layout", 0) < LAYOUT:
-            notes.append("recorded by an earlier version; `te repos migrate` sorts it out "
-                         "(it runs by itself at the next session start)")
+            notes.append(f"recorded by an earlier version; `{launcher_command()} repos migrate` "
+                         f"sorts it out (it runs by itself at the next session start)")
         if home and any(os.path.realpath(p) == home for p in checkouts.get(key, [])):
             notes.append("your home directory: holds only sessions started in ~ itself")
         rows.append({"key": key, "label": doc.get("label") or dir_label(d) or key,

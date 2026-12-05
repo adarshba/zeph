@@ -19,7 +19,7 @@ Commit: `7993da53b42288263e2837c96707a2fc30f90066`.
 
 ## Local patches
 
-Two edits to code, both under `lib/tokeneconomizer/plugin/`.
+Three edits to code, all under `lib/tokeneconomizer/plugin/`.
 
 ### 1. Commands in notices (`controller.py`, method `_cmd`)
 
@@ -34,11 +34,10 @@ After:
 
     if self.host.name == "copilot":    # Copilot's TUI runs plugin commands too
     ...
-    te = (shlex.quote(launcher_path(self.ctx.env).replace(os.sep, "/"))    # not on PATH
-          if self.host.name == "claude" else "te")
+    te = launcher_command(self.ctx.env) if self.host.name == "claude" else "te"
     return f"{te} --host {self.host.name} {name}"
 
-The edit also imports `shlex` and `launcher_path`.
+`launcher_command` is patch 3's helper.
 
 Why: zeph does not ship the standalone plugin's `/tokeneconomizer:<name>` commands, and `te` is not
 on PATH, so a bare `te` in a notice does not run.
@@ -51,9 +50,17 @@ on PATH, so a bare `te` in a notice does not run.
 
 Why: `auto` writes deny rules into a repository's `.claude/settings.local.json` without being asked.
 
+### 3. Commands the command line prints (`paths.py`, `cli.py`, `repos.py`)
+
+`paths.py` gains `launcher_command`, the launcher's path quoted as a shell word. Every hint that
+printed a bare `te ...` in `cli.py` and `repos.py` prints that path. The `--help` text, where `te`
+names the program, is unchanged.
+
+Why: as in patch 1, `te` is not on PATH.
+
 ## How to update
 
 1. Check out the new upstream commit and set it in this file and in `THIRD_PARTY.md`.
 2. Copy the files listed above again. Keep the exec bits.
-3. Reapply both patches above. Drop one only if upstream now does the same.
+3. Reapply the patches above. Drop one only if upstream now does the same.
 4. Run `bun run check`, then `bun run check:full` if the hook needs a live check.

@@ -54,6 +54,12 @@ def launcher_path(env=None):
     return os.path.join(state_root(env), "bin", "te")
 
 
+def launcher_command(env=None):
+    """`launcher_path` as a shell word, for printed commands: `te` is not on PATH."""
+    import shlex
+    return shlex.quote(launcher_path(env).replace(os.sep, "/"))
+
+
 def ensure_launcher(env=None):
     """Keep `bin/te` and Windows launch information pointing at this plugin. Returns te or None.
 
