@@ -59,7 +59,7 @@ npx skills add adarshba/zeph
 
 claude code installs a cached copy, so after you change zeph, run `claude plugin update zeph@zeph` and start a new session.
 
-a skills-only install copies the skill folders and nothing else. it has no background hooks, no `te` command line, no `pilot-agent` or Comment Sicko subagent, no `zeph:` prefix, no guide and no plugin readme, so the guide links in `/help` don't resolve there.
+a skills-only install copies the skill folders and nothing else. it has no background hooks, no `te` command line, no `pilot-agent`, Comment Sicko or `cold-reader` subagent, no `zeph:` prefix, no guide and no plugin readme, so the guide links in `/help` don't resolve there.
 
 skills use neutral terms, and the [harness map](./skills/pilot/references/harness.md) translates each one for the harnesses it has a column for. any other agent, codex included, gets the skills with no map of its terms. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
 
@@ -220,13 +220,15 @@ help:              /help which skill should i use to review this branch?
 
 </details>
 
-## the `pilot-agent` and Comment Sicko subagents
+## the subagents
 
 [`/pilot`](./skills/pilot/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
 
 zeph also ships the delegate agent, [`pilot-agent`](./agents/pilot-agent.md), as the wrapper for delegates spawned during a run. it reads `pilot` in full, including its inline principles index, before doing any work. substituting a general-purpose subagent skips that read and drifts. do not spawn `pilot-agent` to run the playbook itself.
 
 zeph also ships [Comment Sicko](./agents/comment-sicko.md), the comment reviewer in the [harness map](./skills/pilot/references/harness.md). it deletes noise comments and flags code that needs a reshape. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+
+[`cold-reader`](./agents/cold-reader.md) reads a finished doc or plan without your `CLAUDE.md` or rules loaded at launch. [`/doc`](./skills/doc/SKILL.md) spawns it.
 
 ## principles
 

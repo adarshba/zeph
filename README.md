@@ -61,7 +61,7 @@ Codex, Cursor and other agents, skills only:
 npx skills add adarshba/zeph
 ```
 
-A skills-only install copies the skill folders and nothing else. It has no background hooks, no `te` command line, no `pilot-agent` or `comment-sicko` subagent, no `zeph:` prefix, no guide and no plugin README, so the guide links in `/help` don't resolve there. The harness map covers Claude Code and Cursor only; Codex and other agents get the skills with no map of their terms.
+A skills-only install copies the skill folders and nothing else. It has no background hooks, no `te` command line, no `pilot-agent`, `comment-sicko` or `cold-reader` subagent, no `zeph:` prefix, no guide and no plugin README, so the guide links in `/help` don't resolve there. The harness map covers Claude Code and Cursor only; Codex and other agents get the skills with no map of their terms.
 
 The [plugin README](plugins/zeph/README.md) lists every skill.
 
@@ -74,7 +74,7 @@ Claude Code installs a cached copy. After you change a skill, run `claude plugin
 | `plugins/zeph/skills/` | Skills, `/zeph:<name>` |
 | `plugins/zeph/skills/pilot/playbooks/` | The playbooks `/zeph:pilot` routes to |
 | `plugins/zeph/automations/benny/` | benny: production alert triage and incident RCA |
-| `plugins/zeph/agents/` | Subagents: `pilot-agent`, `comment-sicko` |
+| `plugins/zeph/agents/` | Subagents: `pilot-agent`, `comment-sicko`, `cold-reader` |
 | `plugins/zeph/docs/` | The guide |
 | `plugins/zeph/hooks/`, `plugins/zeph/scripts/`, `plugins/zeph/lib/` | TokenEconomizer's hooks, launchers and vendored package |
 | `scripts/check.ts` | The repository check |
