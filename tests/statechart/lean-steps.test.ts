@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildProofChart } from "../lean/backends/proof-chart.ts";
-import { renderFlow } from "../lean/backends/mermaid.ts";
+import { buildProofChart } from "../../plugins/zeph/skills/statechart/scripts/lean/backends/proof-chart.ts";
+import { renderFlow } from "../../plugins/zeph/skills/statechart/scripts/lean/backends/mermaid.ts";
 import {
   type Decl,
   type Event,
@@ -11,17 +11,17 @@ import {
   type Script,
   type Step,
   SUPPORTED_LEAN,
-} from "../lean/ir.ts";
-import { attribute } from "../lean/passes/attribute.ts";
-import { buildBlocks } from "../lean/passes/blocks.ts";
-import { budgetBlocks } from "../lean/passes/budget.ts";
-import { checkTree } from "../lean/passes/check.ts";
-import { contract } from "../lean/passes/contract.ts";
-import { foldSiblings } from "../lean/passes/fold.ts";
-import { inlineBlocks } from "../lean/passes/inline.ts";
-import { markBlocks } from "../lean/passes/mark.ts";
-import { analyzeTrust } from "../lean/passes/trust.ts";
-import { compileLean } from "../lean/pipeline.ts";
+} from "../../plugins/zeph/skills/statechart/scripts/lean/ir.ts";
+import { attribute } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/attribute.ts";
+import { buildBlocks } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/blocks.ts";
+import { budgetBlocks } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/budget.ts";
+import { checkTree } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/check.ts";
+import { contract } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/contract.ts";
+import { foldSiblings } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/fold.ts";
+import { inlineBlocks } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/inline.ts";
+import { markBlocks } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/mark.ts";
+import { analyzeTrust } from "../../plugins/zeph/skills/statechart/scripts/lean/passes/trust.ts";
+import { compileLean } from "../../plugins/zeph/skills/statechart/scripts/lean/pipeline.ts";
 
 const goal = (id: number, overrides: Partial<Goal> = {}): Goal => ({
   id,

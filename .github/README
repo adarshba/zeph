@@ -127,6 +127,7 @@ Layout
   plugins/zeph/scripts/                   TokenEconomizer's launchers
   plugins/zeph/lib/                       TokenEconomizer's vendored package
   scripts/check.ts                        the repository check
+  tests/statechart/                       tests for the statechart scripts
 
 
 Development

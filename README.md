@@ -76,6 +76,7 @@ Claude Code installs a cached copy. After you change a skill, run `claude plugin
 | `plugins/zeph/docs/` | The guide and the harness map |
 | `plugins/zeph/hooks/`, `plugins/zeph/scripts/`, `plugins/zeph/lib/` | TokenEconomizer's hooks, launchers and vendored package |
 | `scripts/check.ts` | The repository check |
+| `tests/statechart/` | Tests for the statechart scripts |
 
 ## Background hooks
 

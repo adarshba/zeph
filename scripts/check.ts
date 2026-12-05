@@ -171,7 +171,7 @@ const fullGates: Gate[] = [
   {
     name: "statechart scripts",
     run: async () => {
-      const cwd = join(plugin, "skills/statechart/scripts");
+      const cwd = join(root, "tests/statechart");
       return [
         ...(await failure(["npm", "install", "--no-audit", "--no-fund", "--no-package-lock"], cwd)),
         ...(await failure(["npm", "test"], cwd, { TMPDIR: realpathSync(tmpdir()) })),
