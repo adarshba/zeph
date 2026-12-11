@@ -19,7 +19,7 @@ Commit: `7993da53b42288263e2837c96707a2fc30f90066`.
 
 ## Local patches
 
-Three edits to code, all under `lib/tokeneconomizer/plugin/`.
+Four edits. The first three are under `lib/tokeneconomizer/plugin/`; patch 4 applies on top of them.
 
 ### 1. Commands in notices (`controller.py`, method `_cmd`)
 
@@ -58,9 +58,23 @@ names the program, is unchanged.
 
 Why: as in patch 1, `te` is not on PATH.
 
+### 4. Claude Code only
+
+Every other host's code is removed:
+
+- Deleted: `trace/{antigravity,codex,copilot,cursor,droid,grok,hermes,opencode,pi}.py`, `toolprune/codex.py`, `plugin/probe.py`.
+- Trimmed: `plugin/hosts.py` keeps `Host` and `ClaudeCode`; the other hosts' branches, config keys and
+  `te` options are gone from the modules that used them. `--host` still accepts `claude`.
+- `scripts/te_bootstrap.py` looks for the package only in `$TE_CORE_PATH` and `<plugin>/lib`.
+- Patch 1's `_cmd` is now `return f"{launcher_command(self.ctx.env)} --host {self.host.name} {name}"`.
+
+State files and the `claude` host name are unchanged.
+
+Why: zeph is a Claude Code plugin, so the other adapters never ran.
+
 ## How to update
 
 1. Check out the new upstream commit and set it in this file and in `THIRD_PARTY.md`.
-2. Copy the files listed above again. Keep the exec bits.
+2. Copy the files listed above again, without the files patch 4 deletes. Keep the exec bits.
 3. Reapply the patches above. Drop one only if upstream now does the same.
 4. Run `bun run check`, then `bun run check:full` if the hook needs a live check.

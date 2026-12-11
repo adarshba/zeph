@@ -47,15 +47,6 @@ INTERACTIVE_PROTECTED = frozenset({
     # genuinely never needs, and nothing says that of the web.
     "WebFetch", "WebSearch",
 })
-# The Copilot CLI's own work surface and a person's tools there (1.0.83 names). Only MCP servers
-# can be removed persistently on Copilot (`denylist.copilot_server_proposal`), so this matters
-# for what the evidence reports, not for what can be written.
-COPILOT_PROTECTED = frozenset({
-    "bash", "read_bash", "write_bash", "stop_bash", "list_bash", "view", "edit", "create",
-    "str_replace", "apply_patch", "custom", "rg", "grep", "glob", "task", "skill",
-    "read_agent", "list_agents", "write_agent", "ask_user", "web_fetch", "web_search",
-    "report_intent", "update_todo", "sql",
-})
 # Rarely used, but expensive to lose when a task needs them: proposed only after
 # HIGH_RISK_FACTOR times the usual evidence.
 HIGH_RISK = frozenset({"NotebookEdit"})
@@ -128,13 +119,7 @@ class LiveAdapter:
         transcript = os.path.realpath(os.path.join(run_dir_path, "transcript.jsonl"))
         cat = dict(self.catalog)
         observed = set(self.tool_usage(transcript))
-        if self.host.name == "claude":
-            observed |= trace.claude_deferred_tools(transcript)
-        elif self.host.name == "copilot":
-            # Some builds record the request's tool list in `session.usage_checkpoint`.
-            observed |= set(trace.parse_tool_names_copilot(
-                open(transcript, encoding="utf-8", errors="replace").read()
-                if os.path.exists(transcript) else ""))
+        observed |= trace.claude_deferred_tools(transcript)
         for name in observed:
             cat.setdefault(name, "")
         if not cat:
@@ -143,8 +128,7 @@ class LiveAdapter:
 
     # ---- tool pruning ----
     def protected_tools(self):
-        extra = COPILOT_PROTECTED if self.host.name == "copilot" else frozenset()
-        return _Protected(PROTECTED_TOOLS | INTERACTIVE_PROTECTED | extra, self.protect)
+        return _Protected(PROTECTED_TOOLS | INTERACTIVE_PROTECTED, self.protect)
 
     def inapplicable_tools(self):
         return ()                       # nothing is inapplicable by construction here

@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Help
 
-Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
-
 Answer the user's question about zeph, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a zeph run spends real tokens, so let them send the prompt.
 
 A message that asks for work, such as "use zeph to fix this bug", is not a help question. Read [`pilot`](../pilot/SKILL.md), do the work under it, and mention once that `/pilot` covers one task, so they start the next one with it.
@@ -16,7 +14,7 @@ This file maps questions to the skills and guide pages that hold the answers. Th
 
 ## Find out what they need
 
-Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, ask one multiple-choice question with these options, then answer only the section they pick:
+Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, ask one question with these options (`AskUserQuestion`, or plain text when it is absent), then answer only the section they pick:
 
 - Get set up
 - Start a task with `/pilot`
@@ -46,9 +44,9 @@ Turn them off for every repository with `~/.tokeneconomizer/bin/te config set --
 
 Skills wait for the user to type them. Only `/setup` and `/failure-map` also load from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
-If cost is the worry, say where the tokens go and how to spend fewer. zeph spends extra tokens on subagents and review panels. Rerun `/setup` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/pilot` for work that needs rigor.
+If cost is the worry, say where the tokens go and how to spend fewer. zeph spends extra tokens on subagents and review panels. Rerun `/setup` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `/pilot` for work that needs rigor.
 
-Skills use neutral terms, and the [harness map](../pilot/references/harness.md) translates each one for the harnesses it has a column for. A step with no equivalent there is skipped with a one-line note. Claude Code prefixes commands, such as `/zeph:pilot`.
+zeph is a Claude Code plugin, so every command takes the `zeph:` prefix, such as `/zeph:pilot`.
 
 ## Start a task with `/pilot`
 
@@ -59,7 +57,7 @@ Skills use neutral terms, and the [harness map](../pilot/references/harness.md) 
 - `/pilot` attaches the skill to one message. It fades as the chat moves on.
 - Start each new task with `/pilot` to keep it on.
 
-Mid-chat, "new task" makes the mode match a fresh playbook. `/pilot` already uses the delegate agent for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it as the delegate agent.
+Mid-chat, "new task" makes the mode match a fresh playbook. `/pilot` already uses `zeph:pilot-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it as `zeph:pilot-agent`.
 
 ## Pick a skill
 
@@ -84,7 +82,7 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Settle types and module shape before code that crosses a function boundary | [`/architect`](../architect/SKILL.md) |
 | Map every exit of an endpoint, webhook, or handler, with the status, severity, and log line each emits, before writing or reviewing it | [`/failure-map`](../failure-map/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
-| Run parallel checks over slices, or race workers, as isolated subagents | [`/swarm`](../swarm/SKILL.md) |
+| Run parallel checks over slices, or race workers, as subagents, each in its own worktree | [`/swarm`](../swarm/SKILL.md) |
 | Have reviewers with different lenses try to break a diff | [`/interrogate`](../interrogate/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
@@ -102,14 +100,11 @@ The default answer is `/pilot`, which runs most of the others when its steps nee
 | Run a large or cross-cutting change, or one to review after stepping away | [`/pilot`](../pilot/SKILL.md), which takes the [Figure it out playbook](../pilot/playbooks/figure-it-out.md) |
 | Keep a decision log during a run, and review it afterward | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [`/setup`](../setup/SKILL.md) |
-| Turn their own working habits into a personal mode skill | [`/automate-me`](../automate-me/SKILL.md) |
-| Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
-| Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
 | Find their way around zeph | `/help` |
 | Build or restyle a UI with a deliberate visual direction, or review one for UI or accessibility issues | [`/ui`](../ui/SKILL.md) |
 | Shape a React component's API | `vercel-composition-patterns`. It ships outside zeph: `npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns` |
 
-benny is the one skill the plugin keeps outside this folder. The [harness map](../pilot/references/harness.md) gives its path.
+benny is the one skill the plugin keeps outside this folder. It lives at [`automations/benny/skills/benny/SKILL.md`](../../automations/benny/skills/benny/SKILL.md).
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description.
 
@@ -123,8 +118,7 @@ Close calls:
 
 Not in zeph:
 
-- The cleanup pass before a commit and the app-driving skill ship outside zeph. The harness map names them.
-- The loop command comes from the harness. The harness map names it.
+- `/simplify`, `/run` and `/loop` are built into Claude Code, not part of zeph.
 - zeph has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles
@@ -139,11 +133,11 @@ Playbooks are step lists inside `/pilot`, not skills, so they have no slash comm
 - "run the eval playbook" runs Eval.
 - "figure it out" runs Figure it out.
 
-Without `/pilot`, a phrase such as "babysit this pr" can start the harness's own skill for the same job instead. The Playbooks section of [`pilot`](../pilot/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
+Without `/pilot`, a phrase such as "babysit this pr" can start another skill for the same job instead. The Playbooks section of [`pilot`](../pilot/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
 
-zeph has no planning skill. The harness's plan mode works alongside it. For work that spans phases or stacked PRs, asking `/pilot` for a plan runs the [Multi-phase plan playbook](../pilot/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `/architect` settles it in code first.
+zeph has no planning skill. Claude Code's plan mode works alongside it. For work that spans phases or stacked PRs, asking `/pilot` for a plan runs the [Multi-phase plan playbook](../pilot/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `/architect` settles it in code first.
 
-Principles are one-rule files in [pilot's `principles/` folder](../pilot/principles/) that `/pilot` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." They have no slash command. [Guide page 8](../../docs/guide/08-principles.md) lists them.
+Principles are one-rule files in [pilot's `principles/` folder](../pilot/principles/) that `/pilot` reads and applies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." They have no slash command. [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
 ## Fix a run that went wrong
 
@@ -154,7 +148,7 @@ Principles are one-rule files in [pilot's `principles/` folder](../pilot/princip
 | A new model choice had no effect | The rule from `/setup` applies to new chats. Start one. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only `/setup` and `/failure-map` load from the user's words. The others load when the user types them or when `/pilot` runs them, and it doesn't run every skill. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them as isolated subagents, which each get their own checkout. |
+| Parallel agents overwrote each other | Give each agent its own worktree, or run them as subagents with `isolation: "worktree"`, which each get their own checkout. |
 | An overnight run moved but finished nothing | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
@@ -162,12 +156,10 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 
 ## Make zeph my own
 
-- [`/automate-me`](../automate-me/SKILL.md) drafts a personal mode skill from the user's own history, to use alongside `/pilot`.
-- [`/reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
 - `/pilot write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
-[Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.
+[Guide page 9](../../docs/guide/09-make-it-yours.md) covers both.
 
 ## Reply
 

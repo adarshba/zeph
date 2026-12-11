@@ -32,7 +32,7 @@ import time
 from .store import Store
 
 # Seconds a hook waits for its session's lock. Each stays short of the shortest timeout any agent
-# gives that hook (`plugin/hooks/*.json`), which a test pins: Codex allows SessionEnd 3 s.
+# gives that hook (`hooks/hooks.json`).
 WAITS = {"SessionStart": 10.0, "UserPromptSubmit": 5.0, "PostToolUse": 3.0,
          "PostToolUseFailure": 3.0, "Stop": 5.0, "SessionEnd": 1.0}
 QUEUED = frozenset({"UserPromptSubmit", "PostToolUse", "PostToolUseFailure", "Stop", "SessionEnd"})

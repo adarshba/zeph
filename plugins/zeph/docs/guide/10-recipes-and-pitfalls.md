@@ -103,7 +103,7 @@ You get faster, slower, no measurable difference, or inconclusive, with the run 
 ## Stop correcting the same mistake
 
 ```text
-/correct agents keep adding new config flags without registering them in the schema
+/pilot agents keep adding new config flags without registering them in the schema. make that mistake fail CI.
 ```
 
 The fix lands in the repo as architecture, a type, a lint, or a test, so the next agent can't make the mistake.
@@ -167,10 +167,10 @@ To watch the catch-up instead, run [`/ketchup video`](../../skills/ketchup/SKILL
 - **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
 - **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or `/architect` and pick from evidence.
 - **Polishing an abstract plan.** Adversarial review of a plan with no code behind it invents risks that will never happen. Settle the open questions with prototypes, then review what got built.
-- **Parallel agents in one worktree.** They overwrite each other, and nobody can tell which agent changed what. Run them as remote agents, or say "own worktree per attempt".
+- **Parallel agents in one worktree.** They overwrite each other, and nobody can tell which agent changed what. Say "own worktree per attempt".
 - **Looping before you trust the loop.** A loop that can't verify its own work only makes unchecked work faster. Get the verification skill working first.
 - **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run `/benchmark-checklist` before the number goes anywhere.
-- **Correcting the same mistake by hand.** A correction in chat helps one run. `/correct` fixes the repo so no later run repeats it.
+- **Correcting the same mistake by hand.** A correction in chat helps one run. A lint, a type, or a test in the repo stops later runs repeating it, so ask for one.
 - **Using `/arena` for coverage.** `/arena` repeats one design or code brief, then picks a base and grafts the best parts. `/swarm` partitions slices or declared race arms and aggregates one report.
 - **Accepting every review comment.** Bots and humans both file real catches and noise in one list. `/interrogate` keeps only the findings a rerun proves and lists what it dropped and why, and you can override either way.
 - **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "run the subagent on the parent chat model." [Setup](./01-setup.md) covers the roles.

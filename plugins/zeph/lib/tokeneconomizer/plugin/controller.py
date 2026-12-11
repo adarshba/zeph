@@ -28,20 +28,11 @@ import time
 import traceback
 
 from .. import loopguard
-from ..trace import droid as droid_trace
 from . import denylist, fold, history, hookqueue, repomap, repos, sidecall
 from .hosts import merge_outputs
 from .paths import ensure_launcher, launcher_command
 
 TURN_HISTORY = 200
-
-# Droid versions whose PostToolUse drops failed tool calls (#231), as [first,
-# past-last): 1.12.0 and 1.12.1 are the versions verified to drop them. 0.233.0
-# still dispatches failures, and a later release may restore the dispatch, so the
-# range is bounded rather than open-ended: outside it the log is never read for
-# failures, and a failure PostToolUse already folded is never counted twice.
-_DROID_DROPS_FAILURES = ((1, 12, 0), (1, 13, 0))
-
 
 class LiveController:
     def __init__(self, ctx, payload):
@@ -64,8 +55,7 @@ class LiveController:
             # to tell which repository the session belongs to, when its log does not say.
             s = {"session_id": self.sid, "host": self.host.name, "started": time.time(),
                  "cwd": self.host.cwd(self.p, self.ctx.env), "turns": [], "nudges": 0,
-                 "aborts": 0, "judge_tokens": 0.0, "writer_tokens": 0.0,
-                 **self.host.session_state(self.ctx.env)}
+                 "aborts": 0, "judge_tokens": 0.0, "writer_tokens": 0.0}
         return s
 
     def _save(self, s):
@@ -76,22 +66,14 @@ class LiveController:
         self.store.write(self._sess_name(), s)
 
     def _cmd(self, name):
-        """How a person runs one of the plugin's commands on this host."""
-        if self.host.name == "copilot":    # Copilot's TUI runs plugin commands too
-            return f"/tokeneconomizer:{name}"
-        if self.host.name == "pi":
-            return f"/te {name}"                 # registered by the Pi extension
-        if self.host.name == "codex":
-            return f"$tokeneconomizer:{name}"    # the plugin's Codex skills
-        te = launcher_command(self.ctx.env) if self.host.name == "claude" else "te"
-        return f"{te} --host {self.host.name} {name}"
+        """How a person runs one of the plugin's commands."""
+        return f"{launcher_command(self.ctx.env)} --host {self.host.name} {name}"
 
     def _log(self, kind, **fields):
         self.store.append("events.jsonl", dict(
             fields, kind=kind, at=time.time(), session_id=self.sid, shadow=self.cfg.shadow))
 
     def handler(self, event):
-        # PostToolUseFailure: Copilot reports a failed tool there, not in PostToolUse.
         return {"SessionStart": self.session_start, "UserPromptSubmit": self.user_prompt,
                 "PostToolUse": self.post_tool, "PostToolUseFailure": self.post_tool,
                 "Stop": self.stop, "SessionEnd": self.session_end}.get(event)
@@ -125,22 +107,14 @@ class LiveController:
         if self.cfg.microskills != "off":
             inj = self.store.read("injection.json") or {}
             text = inj.get("rendered") or ""
-            # A resumed or forked conversation already carries what the first start injected,
-            # where the agent replays it; a cleared or compacted one has lost it. ("new" is
-            # Copilot's word for "startup".)
-            fresh = source in ("startup", "new", "clear", "compact")
-            if not fresh and not self.host.keeps_start_context:
-                # The agent rebuilt the conversation without what its first start added: the
-                # same text again puts it back as it was (and as its prompt cache has it), so a
-                # session that started without facts gets none either.
-                text = s.get("injected_text", text if s.get("injected_chars") else "")
-            if text and (fresh or not self.host.keeps_start_context):
+            # A resumed or forked conversation already carries what the first start injected;
+            # a cleared or compacted one has lost it.
+            if text and source in ("startup", "new", "clear", "compact"):
                 n_facts = sum(1 for ln in text.splitlines() if ln.startswith("- "))
                 self._log("inject", chars=len(text), facts=n_facts, source=source)
                 if not self.cfg.shadow:
                     outputs.append(self.host.context("SessionStart", text))
                     s["injected_chars"] = len(text)
-                    s["injected_text"] = text
                     if "rendered_ids" in inj:     # which facts, for this session's fold
                         s["injected_ids"] = list(inj["rendered_ids"])
                     digest = hashlib.sha1(text.encode("utf-8")).hexdigest()
@@ -159,17 +133,10 @@ class LiveController:
         calls_a_model = "distiller" in self.cfg.microskills or self.cfg.loopguard != "off"
         if (pause and calls_a_model and not self.cfg.shadow
                 and seen.get("sidecall_paused") != pause["at"]):
-            # Pi answers with `/login` too when the model's provider is one this call did not
-            # load, so its notice names the settings for that.
-            why = {"copilot": " (with your own model key, Copilot does not pass it to the "
-                              "plugin's hooks)",
-                   "pi": " (Pi also answers this when the model's provider comes from an "
-                         "extension, which these calls load only from `pi_extensions`; `pi_cli` "
-                         "names the `pi` they run)"}.get(self.host.name, "")
             outputs.append(self.host.notice(
                 f"TokenEconomizer: the plugin's own model calls go through "
                 f"`{sidecall.call_name(self.host.name)}`, "
-                f"which answered that it is not signed in{why}, so they are paused; facts that "
+                f"which answered that it is not signed in, so they are paused; facts that "
                 f"need no model call are still learned, and the loop guard redirects only at its "
                 f"backstop. `{self._cmd('config')} set microskills=on` (or `loopguard=on`) tries "
                 f"again."))
@@ -191,8 +158,7 @@ class LiveController:
         if self.cfg.repomap != "off":
             if repomap.stale(self.ctx):
                 repomap.spawn_refresh(self.ctx)
-            at_start = self.cfg.repomap == "start" or not self.host.prompt_context
-            if at_start and source in ("startup", "new", "clear", "compact"):
+            if self.cfg.repomap == "start" and source in ("startup", "new", "clear", "compact"):
                 outputs.extend(self._inject_map(s, seen, repomap.cached_block(self.ctx),
                                                 "SessionStart", "cached"))
                 s["repomap_done"] = True
@@ -235,15 +201,10 @@ class LiveController:
             return ", ".join(items[:4]) + ("..." if len(items) > 4 else "")
         if self.cfg.toolprune == "auto" and seen.get("untool_applied", "") != ",".join(mine):
             if mine:
-                trusted = (denylist.codex_project_trusted(root) if self.host.name == "codex" else
-                           denylist.copilot_folder_trusted(root) if self.host.name == "copilot"
-                           else None)
                 out.append(self.host.notice(
                     f"TokenEconomizer removed {len(mine)} {unit}(s) this repository's sessions "
                     f"never used ({few(mine)}), from this session on. Review with `{cmd}`; "
-                    f"`{cmd} restore` gives them back."
-                    + (" (The agent reads that setting only in a trusted folder: trust this "
-                       "one.)" if trusted is False else "")))
+                    f"`{cmd} restore` gives them back."))
             seen["untool_applied"] = ",".join(mine)
         # What this checkout already applied, or gave back, is no news here (another clone may
         # not have).
@@ -302,12 +263,11 @@ class LiveController:
         return summary
 
     def user_prompt(self):
-        if self.cfg.loopguard == "off" and not (self.cfg.repomap == "on"
-                                             and self.host.prompt_context):
+        if self.cfg.loopguard == "off" and self.cfg.repomap != "on":
             return {}
         s = self._session()
         outputs = []
-        if self.cfg.repomap == "on" and self.host.prompt_context and not s.get("repomap_done"):
+        if self.cfg.repomap == "on" and not s.get("repomap_done"):
             # Once per session, on its first prompt: a map ranked toward what the prompt names.
             s["repomap_done"] = True
             seen = self.store.read("notices.json") or {}
@@ -320,16 +280,6 @@ class LiveController:
             # outcome is unknown, so it is recorded but does not feed the envelope.
             self._close_turn(s, stopped_normally=False)
             s["turn"] = loopguard.TurnGuard(turn_key=self.host.turn_key(self.p)).to_dict()
-            if self.host.name == "droid":
-                # The log's calls so far belong to turns already closed: the new turn
-                # reconciles only what comes after this mark (#231). Only a Droid that drops
-                # failed calls has its log read here.
-                path = self._droid_log(s)
-                try:
-                    s["droid_log_seen"] = len(droid_trace.droid_session_calls(path)) \
-                        if path else 0
-                except OSError:
-                    s.pop("droid_log_seen", None)
         self._save(s)
         return merge_outputs(*outputs) if outputs else {}
 
@@ -337,63 +287,11 @@ class LiveController:
         if self.cfg.loopguard == "off" or self.p.get("stop_hook_active"):
             return {}
         s = self._session()
-        data = s.get("turn")
-        if data:
-            g = loopguard.TurnGuard(data=data)
-            self._reconcile_droid_failures(s, g)
-            s["turn"] = g.to_dict()
-        summary = self._close_turn(s, stopped_normally=self.host.stopped_normally(self.p))
+        summary = self._close_turn(s, stopped_normally=True)
         if summary:
             self._log("turn", **summary)
         self._save(s)
         return {}
-
-    def _droid_log(self, s):
-        """This Droid session's log -- the payload's transcript, else the one the session
-        state kept from an earlier hook -- when it was written by a Droid whose PostToolUse
-        drops failed calls (#231); "" otherwise, so other versions never read it."""
-        if self.host.name != "droid":
-            return ""
-        path = self.host.transcript(self.p) or (s or {}).get("transcript") or ""
-        if not path or not os.path.exists(path):
-            return ""
-        version = droid_trace.droid_version(path)
-        if version is None or not (_DROID_DROPS_FAILURES[0] <= version < _DROID_DROPS_FAILURES[1]):
-            return ""
-        return path
-
-    def _reconcile_droid_failures(self, s, g, thr=None):
-        """Fold the failed calls of this Droid session that PostToolUse never
-        delivered (#231): on Droid 1.12.x it fires only for successes, so a failed
-        call is invisible to the live guard unless the session log is read. Only the
-        failures are folded -- a success in the log already has its own hook, or is
-        about to get one. `s["droid_log_seen"]` counts the log's calls already
-        accounted for, so a failure is folded exactly once across the session's
-        hooks. Judge-free and envelope-free, with the backstop nulled: the fold
-        only accumulates the failure signals, and the call that follows (or the
-        turn's close) decides on them -- a reconcile never spends a nudge or an
-        abort itself."""
-        path = self._droid_log(s)
-        if not path:
-            return
-        try:
-            calls = droid_trace.droid_session_calls(path)
-        except OSError:
-            return
-        seen = s.get("droid_log_seen")
-        if not isinstance(seen, int) or seen < 0:
-            # No turn opened one (a resumed session, or a turn whose UserPromptSubmit
-            # the plugin never saw): skip what came before rather than pulling an
-            # old turn's failures into this one.
-            seen = len(calls)
-        for name, args, text, ok in calls[seen:]:
-            if ok:
-                continue
-            g.fold(name, args, text, 1,
-                   envelope=None,
-                   thr=dict(thr, backstop_turns=None) if thr is not None else None,
-                   judge=None)
-        s["droid_log_seen"] = len(calls)
 
     # ---- PostToolUse ---------------------------------------------------------------------
     def _judge(self, thr, envelope):
@@ -403,14 +301,11 @@ class LiveController:
 
         None before this repository has an envelope -- the guard does not act on a repository
         whose usual turns it has not learned (the rule fallback never acts without one either).
-        While this agent's model calls are paused, or it has none (`sidecall.NO_SIDE_CALLS`),
-        a judge that never answers: the turn is spared, as a missing verdict is, rather than
+        While this agent's model calls are paused, a judge that never answers: the turn is spared, as a missing verdict is, rather than
         redirected on the rule alone."""
         from .judge import AsyncJudge, NoVerdict
         if envelope is None:
             return None
-        if self.host.name in sidecall.NO_SIDE_CALLS:
-            return NoVerdict()
         # A local judge (`local_model`) needs no login, so it still answers while the host's
         # CLI is paused (signed out). Only the settings are read here, as this runs on every
         # tool call; the job checks that the model answers, and with none spares the turn.
@@ -444,10 +339,6 @@ class LiveController:
         # agents ran under a turn cap, hence their envelope gate).
         thr = dict(thr, gate_over_envelope=False,
                    gate_min_turns=max(thr["gate_min_turns"], thr["min_turns"]))
-        # On Droid 1.12.x PostToolUse fires only for successes, so a failed call
-        # never reaches this fold: recover the failures the session log shows
-        # before judging this call, or the judge never wakes on a failure loop.
-        self._reconcile_droid_failures(s, g, thr)
         decision = g.fold(name, args, text, code, envelope=envelope, thr=thr,
                           judge=self._judge(thr, envelope),
                           nudge_budget=self.cfg.loopguard_nudges)
@@ -486,25 +377,23 @@ class LiveController:
                     text = (f"TokenEconomizer: this turn still looks stuck after a redirect "
                             f"({short}, {g.cum_turns} tool calls). {self.host.stop_hint(headless)}")
                     out = self.host.notice(text)
-                    if self.host.relays_notices:
-                        # Where the agent keeps hook messages out of the person's view, the
-                        # model passes the notice on in its reply, which they do see.
-                        out = merge_outputs(out, self.host.context(event, self.host.relay(text)))
+                    # Claude Code keeps hook messages out of the person's view, so the model
+                    # passes the notice on in its reply, which they do see.
+                    out = merge_outputs(out, self.host.context(event, self.host.relay(text)))
         s["turn"] = g.to_dict()
         self._save(s)
         return out
 
     # ---- SessionEnd ---------------------------------------------------------------------
     def session_end(self):
-        # An end with no start and no session log is no session to learn from: Codex 0.163.0
-        # sends one for a thread that never ran a prompt (`codex debug prompt-input`), and
-        # recording it would only leave an unreadable fold in the ledger.
+        # An end with no start and no session log is no session to learn from, and recording it
+        # would only leave an unreadable fold in the ledger.
         tp = self.host.transcript(self.p)
         if not os.path.exists(self.store.path(self._sess_name())) and not (
                 tp and os.path.exists(tp)):
             return {}
         s = self._session()
-        self._close_turn(s, stopped_normally=self.host.completed_at_end(self.p))
+        self._close_turn(s, stopped_normally=False)
         s["ended"] = time.time()
         s["end_reason"] = self.p.get("reason")
         self._save(s)

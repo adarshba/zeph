@@ -20,7 +20,6 @@ OVERHEAD_KEYS = (
     "optimizer_tokens",            # injection: paid between-task manual proposer (manual4)
     "untool_classify_tokens",      # untooling: one-shot tool-classifier LLM call
     "untool_judge_tokens",         # untooling: per-task instruction-aware tool judge
-    "codex_untool_adapt_tokens",   # codex untooling: repository capability classifier
     "spiral_judge_tokens",         # spiral: paid live trace-judge
     "spiral_nudge_writer_tokens",  # spiral: targeted-nudge writer
 )

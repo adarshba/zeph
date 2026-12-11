@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Technical writing
 
-Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
+A **name** skill is `../<name>/SKILL.md` from this folder: read it and follow it, since the `Skill` tool refuses most zeph skills.
 
 Write so a tired engineer understands on the first read.
 

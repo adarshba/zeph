@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Arena
 
-Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
+A **name** skill is `../<name>/SKILL.md` from this folder: read it and follow it, since the `Skill` tool refuses most zeph skills.
 
 Open the todo list with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
@@ -16,8 +16,8 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` line in the models rule, by default `opus high` three times. Give each runner a different lens. An `auto` or `inherit-parent` entry is the parent model, so spawn a general-purpose subagent and set its model as the harness map says. If the spawn rejects a model, use the nearest valid model of the same family or drop the seat, keep at least two runners, and say so. The families are `fable` and the other Claude models. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **pilot** skill.
-4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle.
+3. Pick the runners from the `arena runners` line in the models rule, by default `opus high` three times. Give each runner a different lens. An `auto` or `inherit-parent` entry is the parent model, so spawn a general-purpose subagent and set its model as Subagents in the **pilot** skill describes. If the spawn rejects a model, use the nearest valid model of the same family or drop the seat, keep at least two runners, and say so. The families are `fable` and the other Claude models. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **pilot** skill.
+4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle (leaf files in `../pilot/principles/`).
 
 ## Phase B: Fan out
 

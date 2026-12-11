@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Interrogate
 
-Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
+A **name** skill is `../<name>/SKILL.md` from this folder: read it and follow it, since the `Skill` tool refuses most zeph skills.
 
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 

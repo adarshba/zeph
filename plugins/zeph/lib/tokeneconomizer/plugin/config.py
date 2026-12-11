@@ -20,7 +20,7 @@ The defaults:
                                 model), at most once per prompt-turn; a turn still stuck after it
                                 gets a notice to the person, saying how to stop it. The plugin
                                 never stops a turn itself. "stop", which used to stop a headless
-                                turn on Claude Code and Pi, is still read, and acts as "nudge"
+                                turn, is still read, and acts as "nudge"
                                 with a warning. Every model call the plugin makes is charged to
                                 the session's ledger;
   * shadow      = False      -- with True, every decision is computed and logged but none
@@ -52,10 +52,8 @@ person can tune by hand:
   * loopguard.<name>            -- one guard threshold, pinned over the preset and over what the
                                    repository's history learned (LOOPGUARD_KEYS);
   * repomap, repomap_tokens, repomap_python, repomap_timeout -- the opt-in repository map;
-  * <agent>_paid_model          -- the model of the plugin's own calls on that agent, over
-                                   `paid_model` (claude, codex, copilot, pi, opencode, cursor,
-                                   grok, hermes, droid);
-  * claude_paid_effort, codex_paid_effort -- their reasoning effort on those two agents;
+  * claude_paid_model           -- the model of the plugin's own calls, over `paid_model`;
+  * claude_paid_effort          -- their reasoning effort;
   * local_model, local_roles   -- run the named side calls (`judge`, `nudge`, `proposer`;
                                    default `judge`) on an on-device model instead of the
                                    agent's CLI: `fm`, Apple's Foundation Models CLI on macOS 27.
@@ -67,14 +65,7 @@ person can tune by hand:
                                    model's confidences come in coarse steps, so the guard's own
                                    `judge_confidence` would let nearly every local "stuck"
                                    through; how 0.9 was chosen: microsoft/TokenEconomizer#186;
-  * pi_extensions, pi_cli       -- on Pi, the extensions the plugin's own model calls load (a
-                                   custom provider's, whose model they could not reach otherwise;
-                                   comma-separated paths), and the `pi` they run;
-  * hermes_cli                  -- on Hermes, the `hermes` the plugin's own model calls run;
-  * droid_sidecall              -- on Droid, allow the plugin's own model calls. They run
-                                   `droid exec`, which writes a session log of its own, so this
-                                   is off by default: `microskills=envfacts` learns without it;
-  * history_import              -- on Claude Code, fold a repository's sessions from before the
+  * history_import              -- fold a repository's sessions from before the
                                    plugin (Claude Code's own logs) once, at its first session
                                    start, when nothing is folded there yet. Off by default:
                                    the plugin learns only from sessions it sees end, and
@@ -208,23 +199,10 @@ class LiveConfig:
     repomap_timeout: int = 8
     paid_model: str = ""
     claude_paid_model: str = ""
-    codex_paid_model: str = ""
-    copilot_paid_model: str = ""
-    pi_paid_model: str = ""
-    opencode_paid_model: str = ""
-    cursor_paid_model: str = ""
-    grok_paid_model: str = ""
-    hermes_paid_model: str = ""
-    droid_paid_model: str = ""
     claude_paid_effort: str = ""
-    codex_paid_effort: str = ""
     local_model: str = "off"
     local_roles: list = field(default_factory=lambda: ["judge"])
     local_judge_confidence: float = 0.9
-    pi_extensions: list = field(default_factory=list)
-    pi_cli: str = ""
-    hermes_cli: str = ""
-    droid_sidecall: bool = False
     history_import: bool = False
     history_max_sessions: int = 200
     history_days: int = 365
@@ -237,11 +215,9 @@ class LiveConfig:
                 "loopguard": LOOPGUARD, "repomap": REPOMAP, "loopguard_aggr": AGGR,
                 "local_model": LOCAL_MODELS,
                 "vocabulary": ("auto", "generic", "python-git", "node-web"),
-                # Each CLI's own words (Claude Code 2.1.319, Codex 0.167.0); whether a model
-                # takes one is the CLI's to say.
-                "claude_paid_effort": ("", "low", "medium", "high", "xhigh", "max"),
-                "codex_paid_effort": ("", "none", "minimal", "low", "medium", "high", "xhigh",
-                                      "max")}
+                # The CLI's own words (Claude Code 2.1.319); whether a model takes one is the
+                # CLI's to say.
+                "claude_paid_effort": ("", "low", "medium", "high", "xhigh", "max")}
     # The smallest value a number setting takes, where it is not 1.
     _MIN = {"toolprune_quiet_minutes": 0}
 
@@ -351,9 +327,8 @@ class LiveConfig:
 # Environment variables, old names first so that a new name set alongside its old one wins.
 _ENV = {"TE_MODE": "mode", "TE_SHADOW": "shadow",
         "TE_PAID_MODEL": "paid_model", "TE_VOCABULARY": "vocabulary",
-        **{f"TE_{a.upper()}_PAID_MODEL": f"{a}_paid_model" for a in (
-            "claude", "codex", "copilot", "pi", "opencode", "cursor", "grok", "hermes", "droid")},
-        "TE_CLAUDE_PAID_EFFORT": "claude_paid_effort", "TE_CODEX_PAID_EFFORT": "codex_paid_effort",
+        "TE_CLAUDE_PAID_MODEL": "claude_paid_model",
+        "TE_CLAUDE_PAID_EFFORT": "claude_paid_effort",
         "TE_LOCAL_MODEL": "local_model", "TE_LOCAL_ROLES": "local_roles",
         "TE_LOCAL_JUDGE_CONFIDENCE": "local_judge_confidence",
         "TE_INJECT": "microskills", "TE_INJECT_MAX_FACTS": "microskills_max_facts",
@@ -374,8 +349,6 @@ _ENV = {"TE_MODE": "mode", "TE_SHADOW": "shadow",
         "TE_LOOPGUARD_NUDGES": "loopguard_nudges",
         "TE_REPOMAP": "repomap", "TE_REPOMAP_TOKENS": "repomap_tokens",
         "TE_REPOMAP_PYTHON": "repomap_python", "TE_REPOMAP_TIMEOUT": "repomap_timeout",
-        "TE_PI_EXTENSIONS": "pi_extensions", "TE_PI_CLI": "pi_cli",
-        "TE_HERMES_CLI": "hermes_cli",
         "TE_HISTORY_IMPORT": "history_import", "TE_HISTORY_MAX_SESSIONS": "history_max_sessions",
         "TE_HISTORY_DAYS": "history_days", "TE_HISTORY_DIRS": "history_dirs"}
 _ENV_THRESHOLDS = ("TE_SPIRAL_THRESHOLDS", "TE_LOOPGUARD_THRESHOLDS")

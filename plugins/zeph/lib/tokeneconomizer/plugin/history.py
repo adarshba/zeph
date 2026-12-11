@@ -55,7 +55,7 @@ import os
 import time
 import traceback
 
-from .. import loopguard, trace
+from .. import loopguard
 from . import fold
 from .hosts import _EXIT_RE, RESULT_CAP, claude_success_code
 
@@ -156,8 +156,7 @@ def _identity(cwd, env, cache):
 def is_this_repository(ctx, folder, cwd, cache=None):
     """Is a log filed under `folder` that names `cwd` a session of this repository? Its recorded
     directory decides, keyed as a live session's is; only where that directory is gone, the
-    host's own folder rule decides (Claude Code's derived project folder, Droid's encoded
-    workspace name)."""
+    host's own folder rule decides (Claude Code's derived project folder)."""
     cache = {} if cache is None else cache
     if cwd and os.path.isdir(cwd):
         return _identity(cwd, ctx.env, cache) == ctx.repo.key
@@ -495,7 +494,7 @@ def notice(ctx):
     if _update(ctx, mark, timeout=HISTORY_LOCK_S) is None or not out.get("n"):
         return None
     return (f"TokenEconomizer read {out['n']} earlier session(s) of {ctx.repo.label} from "
-            f"{HOST_LABEL.get(ctx.host.name, 'Claude Code')}'s history.")
+            f"Claude Code's history.")
 
 
 def summary(ctx):
@@ -509,23 +508,16 @@ def summary(ctx):
     return out
 
 
-# The agent's name as a person reads it, for the lines that name whose logs were read.
-HOST_LABEL = {"claude": "Claude Code", "codex": "Codex", "copilot": "Copilot CLI", "pi": "Pi",
-              "opencode": "opencode", "cursor": "Cursor", "hermes": "Hermes Agent",
-              "droid": "Droid"}
-
-
-def describe(doc, host="claude"):
+def describe(doc):
     """One line for `te status`: what the import did here."""
     if not doc:
         return None
     state = doc.get("state")
     n = int(_num(doc.get("imported")))
-    who = HOST_LABEL.get(str(host or "claude"), "Claude Code")
     if state == "done":
-        return f"read {n} earlier session(s) from {who}'s history"
+        return f"read {n} earlier session(s) from Claude Code's history"
     if state in fold.HISTORY_BLOCKING:
-        return (f"reading {who}'s history: {n} session(s) so far, {doc.get('left', '?')} "
+        return (f"reading Claude Code's history: {n} session(s) so far, {doc.get('left', '?')} "
                 f"to go; sessions ending meanwhile are folded after it")
     if state == "skipped":
         return f"not read ({doc.get('reason') or 'skipped'})"

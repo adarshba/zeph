@@ -16,9 +16,8 @@ file, so nothing is written into the repository.
     none) is regenerated in the background; the session uses the cached one meanwhile.
   * `repomap=on`: on the first prompt of a session, a map ranked toward the identifiers in
     that prompt is generated within `repomap_timeout` seconds and added to the context; if
-    that does not finish in time, the cached map goes in instead. Agents whose prompt hook
-    cannot add context (Codex) get the cached map at session start.
-  * `repomap=start`: the cached map at session start, on every agent. No per-prompt work.
+    that does not finish in time, the cached map goes in instead.
+  * `repomap=start`: the cached map at session start. No per-prompt work.
 
 The map is a fixed prefix on every request of the session: a cost on sessions that already
 knew where to look, a saving on those that would have searched.

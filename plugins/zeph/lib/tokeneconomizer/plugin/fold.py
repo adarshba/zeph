@@ -10,8 +10,7 @@ Two adaptations, both forced by the setting:
   * The stage objects lived for a whole stream in one process; here each fold is a fresh
     process. `PrefixStage` already persists its distillers; `ToolingStage`'s streaks were
     in-memory only, so they are saved to `untool.json` and restored before each fold.
-  * Folding runs OFF the agent's critical path. SessionEnd hooks are short (Codex caps them at
-    three seconds), and parsing a long transcript -- or a paid proposer tick -- takes longer, so
+  * Folding runs OFF the agent's critical path. SessionEnd hooks are short, and parsing a long transcript -- or a paid proposer tick -- takes longer, so
     the hook spawns `te fold` detached and returns at once. A session whose end was never seen
     (a killed terminal) is folded by the next SessionStart once its transcript has gone quiet.
 
@@ -24,11 +23,9 @@ import shutil
 import tempfile
 import time
 
-from .. import trace
 from . import accounting, denylist, sidecall
 from . import adapter as live_adapter
 from .adapter import LiveAdapter, load_catalog
-from .hosts import FoldLater
 
 STALE_S = 600          # an unfolded session whose transcript is quiet this long is over
 # A fold never runs in a hook -- it is a detached process, or `te fold` -- so it can wait for
@@ -43,7 +40,7 @@ FOLD_LOCK_WAIT_S = sidecall.TIMEOUT_S + 60
 # A deny list changes the tools a session sends, and the tools open the cached prompt prefix.
 # A running session keeps the tools it started with, but a conversation resumed after the change
 # sends the new ones, so its whole history is written to the prompt cache again instead of read
-# from it (both verified on Claude Code 2.1.307, Codex 0.163.0 and Copilot 1.0.102). The fold
+# from it (both verified on Claude Code 2.1.307). The fold
 # runs just after a session ends, when that session's cache is warmest and resuming it is
 # likeliest, so `auto` holds a new list as pending and writes it only once every session of the
 # repository has been idle longer than a prompt cache lives (`toolprune_quiet_minutes`): then a
@@ -166,8 +163,6 @@ def _fold_toolprune(ctx, adapter, run_dir, session_id, transcript=None, workdir=
     `toolprune apply`, and the next session start says so."""
     if not denylist.supports(ctx.host.name) or ctx.config.toolprune == "off":
         return None
-    if ctx.host.name == "codex":
-        return _fold_toolprune_codex(ctx, adapter, session_id, transcript, workdir, prompts)
     host = ctx.host.name
     from tokeneconomizer.config import ToolingConfig
     from tokeneconomizer.toolprune import ToolingStage
@@ -245,15 +240,7 @@ def _fold_toolprune(ctx, adapter, run_dir, session_id, transcript=None, workdir=
                     "imported_prompts": int(st.get("imported_prompts", 0))
                     + ((prompts or 0) if imported else 0),
                     "live_streaks": live_streaks, "live_prompt_streaks": live_prompts})
-    if host == "copilot":
-        # Copilot's only persistent lever is a whole MCP server (see `denylist`).
-        servers = trace.copilot_mcp_servers(ctx.env)
-        proposal = [s for s in denylist.copilot_server_proposal(
-            raw, stage.catalog_tools, stage.used_tools, servers)
-            if s not in applied and s not in kept]
-        doc["servers"] = _server_summary(stage, servers, prompt_streaks)
-    else:
-        proposal = [t for t in raw if t not in applied and t not in kept]
+    proposal = [t for t in raw if t not in applied and t not in kept]
     doc["proposal"] = proposal
     doc["new_in_proposal"] = sorted(set(proposal) - set(st.get("proposal", [])))
     if imported:
@@ -282,110 +269,9 @@ def _fold_toolprune(ctx, adapter, run_dir, session_id, transcript=None, workdir=
             "restored": restored}
 
 
-def _server_summary(stage, servers, prompt_streaks):
-    """{server: {tools, used, unused_sessions, unused_prompts}} -- the Copilot evidence at the
-    unit it acts on: a server's least-evidenced tool."""
-    out = {}
-    for t in stage.catalog_tools:
-        s = trace.mcp_server_of(t, servers)
-        if not s:
-            continue
-        e = out.setdefault(s, {"tools": 0, "used": False, "unused_sessions": None,
-                               "unused_prompts": None})
-        e["tools"] += 1
-        e["used"] = e["used"] or t in stage.used_tools
-        for key, n in (("unused_sessions", stage.tool_unused_streaks.get(t, 0)),
-                       ("unused_prompts", prompt_streaks.get(t, 0))):
-            e[key] = int(n) if e[key] is None else min(e[key], int(n))
-    return out
-
-
-def _fold_toolprune_codex(ctx, adapter, session_id, transcript, workdir, prompts=None):
-    """Codex: the experiments' capability controller (`codex_untool.CodexUntoolProfile`, driven
-    through `ToolingStage`) decides which packages went unused, over a trace that carries the
-    model's own `exec` calls (`trace.codex_capability_trace`). Two live adaptations:
-
-      * the session ran under the capabilities the PERSON applied, not the profile's own mask
-        (a plugin launches nothing), so the observation is recorded against the applied set;
-      * a package is proposed only once the profile has demoted it AND it was loaded, and
-        unused, long enough by `enough_evidence` (x3 for image/media, the high-risk package),
-        with no use ever -- the profile alone demotes collaboration after one unused task, which
-        was right for a sealed benchmark stream and is too quick for a person's sessions. The
-        profile counts sessions; the prompts are counted here (`loaded_prompts`)."""
-    from tokeneconomizer.config import ToolingConfig
-    from tokeneconomizer.toolprune import ToolingStage
-    if not transcript or not workdir:
-        return None
-    cap_dir = os.path.join(workdir, "capabilities")
-    os.makedirs(cap_dir, exist_ok=True)
-    cap_trace = os.path.join(cap_dir, "trace.jsonl")
-    if trace.codex_capability_trace(transcript, cap_trace) is None:
-        return None
-    run_dir = _run_dir(cap_dir, cap_trace)
-    stage = ToolingStage(ToolingConfig(codex_untool=True), "codex", "agent", adapter=adapter,
-                         repo=ctx.repo.label, results_root=ctx.mech_dir, fresh=False)
-    stage._warned_no_catalog = True
-    stage.build_tools({"instance_id": session_id}, 0)
-    applied = denylist.applied_for(ctx.store, ctx.repo.root, ctx.host.name)
-    kept = set(denylist.kept_for(ctx.store, ctx.repo.root, ctx.host.name))   # given back
-    # The packages this session ran without, read before any is given back below.
-    stage.codex_profile._pending["logical_capabilities"] = sorted(applied)
-    # A package that has since become protected comes back, as a tool does on the other
-    # agents: only the plugin's own lines, and only toward giving it back.
-    protected = adapter.protected_tools()
-    restored = []
-    # Never in a config the repository commits.
-    if (any(c in protected for c in applied) and not ctx.config.shadow
-            and not denylist._git_tracked(ctx.repo.root, denylist.CODEX_CONFIG_REL)):
-        try:
-            restored = denylist.restore(ctx.repo.root, ctx.store,
-                                        [c for c in applied if c in protected], host="codex")
-        except (RuntimeError, OSError, ValueError):     # unreadable or redirected: leave it
-            restored = []
-    if restored:
-        applied = denylist.applied_for(ctx.store, ctx.repo.root, ctx.host.name)
-    loaded_before = dict(stage.codex_profile.state.get("loaded_exposures") or {})
-    srow = {}
-    stage.after_task({"instance_id": session_id}, {}, run_dir, srow)
-    state = stage.codex_profile.state
-    ever_used = set(state.get("ever_completed") or ())
-    loaded = state.get("loaded_exposures") or {}
-    prior = ctx.store.read("untool.json") or {}
-    # A session from before prompts were counted counts as one prompt.
-    loaded_prompts = dict(prior.get("loaded_prompts") or
-                          {c: int(n) for c, n in loaded_before.items()})
-    for c in denylist.CODEX_LIVE_CAPABILITIES:
-        if int(loaded.get(c, 0)) > int(loaded_before.get(c, 0)):     # loaded this session
-            loaded_prompts[c] = int(loaded_prompts.get(c, 0)) + (1 if prompts is None
-                                                                 else prompts)
-    proposal = [c for c in denylist.CODEX_LIVE_CAPABILITIES
-                if c in (state.get("current_pruned") or ()) and c not in ever_used
-                and c not in applied and c not in kept and c not in protected
-                and enough_evidence(int(loaded.get(c, 0)), int(loaded_prompts.get(c, 0)),
-                                    ctx.config, high_risk=c in CODEX_HIGH_RISK)]
-    doc = {"sessions": int(state.get("tasks_completed") or 0), "catalog_source": "capabilities",
-           "prompts": int(prior.get("prompts", 0)) + (prompts or 0),
-           "capabilities": {c: {"loaded_sessions": int(loaded.get(c, 0)),
-                                "loaded_prompts": int(loaded_prompts.get(c, 0)),
-                                "unused_sessions": int((state.get("zero_attempt_exposures")
-                                                        or {}).get(c, 0)),
-                                "used": c in ever_used}
-                            for c in denylist.CODEX_LIVE_CAPABILITIES},
-           "loaded_prompts": loaded_prompts,
-           "proposal": proposal, "updated": time.time(),
-           "new_in_proposal": sorted(set(proposal) - set(prior.get("proposal", [])))}
-    if ctx.config.toolprune == "auto" and proposal and not ctx.config.shadow:
-        _hold(doc, prior, proposal, ctx.repo.root)
-    ctx.store.write("untool.json", doc)
-    return {"proposal": doc["proposal"], "pending": bool(doc.get("auto_pending")),
-            "restored": restored}
-
-
 def unprotected(ctx, items):
     """`items` less what is protected now: a list stored before a tool or package was
     protected must not write it later."""
-    if ctx.host.name == "copilot":      # its lists name MCP servers, not tools
-        return list(items)
     protected = LiveAdapter(ctx.host, ctx.repo.root,
                             protect=ctx.config.toolprune_protect).protected_tools()
     return [t for t in items if t not in protected]
@@ -467,11 +353,6 @@ def schedule_pending(ctx):
     return wait
 
 
-# Rarely used, but expensive to lose when a session needs it -- the Codex counterpart of
-# adapter.HIGH_RISK (NotebookEdit on Claude Code).
-CODEX_HIGH_RISK = frozenset({"image_media"})
-
-
 # What `history` records of an import of the agent's earlier sessions (see there). While one
 # runs, or waits to resume, no live session is folded: folding treats each session as the
 # newest so far, so the import's older sessions must all come first.
@@ -514,11 +395,7 @@ def fold_locked(ctx, session_id, transcript_path=None, imported=False, span=None
     if imported:
         transcript = transcript_path
     else:
-        try:
-            transcript = ctx.host.complete(transcript_path or sess.get("transcript"), session_id,
-                                           sess.get("cwd") or ctx.repo.root, sess)
-        except FoldLater:
-            return None
+        transcript = transcript_path or sess.get("transcript")
     started, ended = span or (sess.get("started"), sess.get("ended"))
     record = {"kind": "session", "session_id": session_id, "host": ctx.host.name,
               "repo": ctx.repo.label, "folded_at": time.time(),
@@ -553,8 +430,6 @@ def fold_locked(ctx, session_id, transcript_path=None, imported=False, span=None
             record["untool"] = unt
             if unt and unt.get("pending") and not imported:
                 schedule_pending(ctx)
-            if not imported:
-                ctx.host.settle(transcript)
             usage = ctx.host.session_usage(transcript)
             eff, priced_by = accounting.effective(usage)
             record.update({k: usage.get(k) for k in (

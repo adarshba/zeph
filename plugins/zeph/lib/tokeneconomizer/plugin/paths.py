@@ -11,9 +11,7 @@ an earlier key is carried over by `repos` too.
 
 The state root is `$TOKENECONOMIZER_HOME`, else `~/.tokeneconomizer`. It is deliberately not a
 host's plugin data directory: the CLI runs from the agent's Bash tool, where those variables are
-not exported, and one root lets Claude Code and Codex sessions on the same repository sit side
-by side (each host keeps its own subdirectory, because a turn envelope learned on one agent says
-nothing about another's turn scale).
+not exported. Each repository's state sits in a per-host subdirectory.
 """
 import hashlib
 import os
@@ -63,12 +61,8 @@ def launcher_command(env=None):
 def ensure_launcher(env=None):
     """Keep `bin/te` and Windows launch information pointing at this plugin. Returns te or None.
 
-    A slash command has to name the CLI's path. Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`
-    into a command's text; the Copilot CLI substitutes nothing but `$ARGUMENTS` (1.0.83:
-    `${CLAUDE_PLUGIN_ROOT}`, `${PLUGIN_ROOT}`, `${COPILOT_PLUGIN_ROOT}`, `{{plugin_root}}` all
-    arrive literally), and its shell exports none of them. Session-start and prompt hooks keep
-    these launchers current, including in sessions already open when the plugin was updated.
-    The commands fall back to them, and a person on any host has a stable `te` to run. The plugin's
+    A person needs a stable path to the CLI. Session-start and prompt hooks keep these launchers
+    current, including in sessions already open when the plugin was updated. The plugin's
     location comes from the bootstrap (`TE_PLUGIN_ROOT`); each file is rewritten only when it
     changes, as an installed copy's path does across updates."""
     import shlex
@@ -91,7 +85,7 @@ def ensure_launcher(env=None):
         launchers[path + ".json"] = json.dumps({"python": sys.executable,
                                                 "bootstrap": bootstrap}) + "\n"
         if sys.executable:
-            # The shell omp runs commands in cannot `exec` a backslash path, and refuses the
+            # Some Windows shells cannot `exec` a backslash path, and refuses the
             # `cd` inside `$(...)` that `scripts/te` finds its own directory with (#167). So
             # `te` runs what te.json names, with forward slashes: the Python the hook runs under
             # (not one chosen again by TE_PYTHON at each run) and the package it imported.
@@ -109,8 +103,7 @@ def ensure_launcher(env=None):
         except OSError:
             pass
         os.makedirs(os.path.dirname(launcher), exist_ok=True)
-        # The thread too: one Hermes gateway runs its sessions' hooks as threads of one process,
-        # and two of them sharing a temporary file would rename it out from under each other.
+        # The thread too: two threads of one process sharing a temporary file would rename it out from under each other.
         tmp = "%s.%d.%d.tmp" % (launcher, os.getpid(), threading.get_ident())
         # newline="\n": text mode on Windows would end each line with CRLF, and `sh` would pass
         # the trailing "\r" on as an argument.

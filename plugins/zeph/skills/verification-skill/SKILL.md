@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Verification skill
 
-Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
-
 Pick one mode from the request, then read its file in full and follow it. When the request names neither, create if the project has no verification skill, and ask which if it has one.
 
 | Mode | Use it to | File |
