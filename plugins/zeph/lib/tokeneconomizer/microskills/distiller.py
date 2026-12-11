@@ -46,31 +46,7 @@ BADARG_RE = re.compile(r"unrecognized arguments|no such option|usage:|error: arg
 
 # ---- transcript parsing ----------------------------------------------------
 def load_calls(fp):
-    """Ordered ``(tool_lower, args, out_text)`` calls for any supported agent.
-
-    Codex (``item.completed``) and Copilot (``tool.execution_*``) have no Claude-style
-    ``message.content[]`` envelope, so BOTH are routed through the shared trajectory
-    normalizer (trace.load_trajectory auto-detects every schema); otherwise a Copilot
-    transcript would parse to [] and the proposer would run (billed) but ground nothing.
-    """
-    try:
-        is_codex = is_copilot = False
-        with open(fp, encoding="utf-8", errors="replace") as probe:
-            for line in probe:
-                if ('"item.completed"' in line
-                        or '"type": "item.completed"' in line):
-                    is_codex = True
-                    break
-                if ('"tool.execution_start"' in line
-                        or '"tool.execution_complete"' in line):
-                    is_copilot = True
-                    break
-        if is_codex or is_copilot:
-            from ..trace import load_trajectory
-            return [(tool_kind(name), args, out)
-                    for name, args, out, _ok in load_trajectory(fp)]
-    except OSError:
-        return []
+    """Ordered ``(tool_lower, args, out_text)`` calls of a session log."""
     uses, order, res = {}, [], {}
     for line in open(fp, encoding="utf-8", errors="replace"):
         line = line.strip()

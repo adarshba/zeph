@@ -2,7 +2,7 @@
 
 [![check](https://github.com/adarshba/zeph/actions/workflows/check.yml/badge.svg)](https://github.com/adarshba/zeph/actions/workflows/check.yml)
 
-if you want to go fast, go deep first. zeph is one skill set for claude code and every other harness its [harness map](./skills/pilot/references/harness.md) covers. a router, [`/pilot`](./skills/pilot/SKILL.md), picks a playbook for your task, and every change gets proven before it's called done.
+if you want to go fast, go deep first. zeph is a claude code plugin. a router, [`/pilot`](./skills/pilot/SKILL.md), picks a playbook for your task, and every change gets proven before it's called done.
 
 ## start here
 
@@ -27,8 +27,7 @@ say what you want, and what done looks like:
 every other skill is pilot's toolbox. it picks one up when a step needs it, so you don't have to learn them.
 
 - **you need** python 3.10+ for the hooks, `gh` for the pr playbooks and `bun` for the github pr watcher.
-- **in the background**, on claude code only, [hooks](#background-hooks-tokeneconomizer) watch for stuck loops, which can cost a small model call, and propose tool deny rules.
-- **other agents** drop the `zeph:` prefix.
+- **in the background**, [hooks](#background-hooks-tokeneconomizer) watch for stuck loops, which can cost a small model call, and propose tool deny rules.
 
 ![zeph's pilot fixing a failing test](../../docs/demo.gif)
 
@@ -44,24 +43,12 @@ a few skills you won't find elsewhere:
 
 ## install
 
-claude code:
-
 ```bash
 claude plugin marketplace add adarshba/zeph
 claude plugin install zeph@zeph
 ```
 
-codex and other agents, skills only:
-
-```bash
-npx skills add adarshba/zeph
-```
-
-claude code installs a cached copy, so after you change zeph, run `claude plugin update zeph@zeph` and start a new session.
-
-a skills-only install copies the skill folders and nothing else. it has no background hooks, no `te` command line, no `pilot-agent`, Comment Sicko or `cold-reader` subagent, no `zeph:` prefix, no guide and no plugin readme, so the guide links in `/help` don't resolve there.
-
-skills use neutral terms, and the [harness map](./skills/pilot/references/harness.md) translates each one for the harnesses it has a column for. any other agent, codex included, gets the skills with no map of its terms. a step with no equivalent in your harness is skipped with a one-line note. claude code prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
+claude code installs a cached copy, so after you change zeph, run `claude plugin update zeph@zeph` and start a new session. it prefixes plugin commands, so `/pilot` is `/zeph:pilot`.
 
 **fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can parallelize with confidence. start multiple agents with `/pilot` and trust that they'll apply rigorous engineering principles to their work.
 
@@ -76,13 +63,13 @@ two steps:
 
 new here? the [zeph guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/help`](./skills/help/SKILL.md).
 
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus at high effort, and no role runs above xhigh. fable runs only when you name it. the default panel is three opus seats with different lenses. [`/setup`](./skills/setup/SKILL.md) changes any of it.
+that's it. the other skills are situational, and `/pilot` uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), verification, the cold read, comment review, prose, and judgment go to opus at high effort, and no role runs above xhigh. fable runs only when you name it. the default panel is three opus seats with different lenses. [`/setup`](./skills/setup/SKILL.md) changes any of it.
 
 ## usage
 
 use [`/pilot`](./skills/pilot/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
 
-pick `/pilot` from the `/` menu before you type your task, so the harness attaches the skill to the message.
+pick `/pilot` from the `/` menu before you type your task, so claude code attaches the skill to the message.
 
 ### just use [`/pilot`](./skills/pilot/SKILL.md)
 
@@ -108,7 +95,7 @@ the full rules and playbooks live in [`skills/pilot/SKILL.md`](./skills/pilot/SK
 
 a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so start each new task with it.
 
-[`/pilot`](./skills/pilot/SKILL.md) works extremely well with the loop command. you can make your harness work for many hours without sacrificing rigor.
+[`/pilot`](./skills/pilot/SKILL.md) works extremely well with `/loop`. you can make claude code work for many hours without sacrificing rigor.
 
 ## skills
 
@@ -142,10 +129,7 @@ a [`/pilot`](./skills/pilot/SKILL.md) invocation attaches it to one message, so 
 | [`/arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
 | [`/swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want reviewers with different lenses to try to break it, keeping only findings a run proves. |
-| [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [`/setup`](./skills/setup/SKILL.md) | you want to pick which models zeph uses per role. detects your models, writes a config rule, then offers optional extras. |
-| [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
-| [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
 | [`/teach`](./skills/teach/SKILL.md) | you want to actually understand a change or subsystem, not just have it summarized. runs how + why and weaves one plain explanation, built up diagram by diagram. |
 | [`/tdd`](./skills/tdd/SKILL.md) | you're fixing a bug and there's a cheap local test path. write the failing test first, then the fix. |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
@@ -210,11 +194,7 @@ swarm:             /swarm check every package under packages/ against its check.
 interrogate:       /interrogate review this pr.
 tdd:               /tdd implement
 unslop:            can we unslop and tighten the new changes?
-reflect:           /reflect that took too long. capture what we learned so the next run doesn't
-                   repeat it.
-correct:           /correct
 show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
-automate-me:       /automate-me
 help:              /help which skill should i use to review this branch?
 ```
 
@@ -224,9 +204,9 @@ help:              /help which skill should i use to review this branch?
 
 [`/pilot`](./skills/pilot/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
 
-zeph also ships the delegate agent, [`pilot-agent`](./agents/pilot-agent.md), as the wrapper for delegates spawned during a run. it reads `pilot` in full, including its inline principles index, before doing any work. substituting a general-purpose subagent skips that read and drifts. do not spawn `pilot-agent` to run the playbook itself.
+zeph also ships the delegate agent, [`pilot-agent`](./agents/pilot-agent.md), as the wrapper for delegates spawned during a run. it reads pilot's [`worker.md`](./skills/pilot/worker.md), your standing rules, before doing any work. do not spawn `pilot-agent` to run the playbook itself.
 
-zeph also ships [Comment Sicko](./agents/comment-sicko.md), the comment reviewer in the [harness map](./skills/pilot/references/harness.md). it deletes noise comments and flags code that needs a reshape. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
+zeph also ships [Comment Sicko](./agents/comment-sicko.md), the comment reviewer. it deletes noise comments and flags code that needs a reshape. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
 
 [`cold-reader`](./agents/cold-reader.md) reads a finished doc or plan without your `CLAUDE.md` or rules loaded at launch. [`/doc`](./skills/doc/SKILL.md) spawns it.
 
@@ -236,26 +216,21 @@ twenty-four short files, one principle each, in [`skills/pilot/principles/`](./s
 
 ## not shipped here
 
-a few things `pilot` references but doesn't bundle:
-
-- the cleanup pass before a commit.
-- the app-driving skill, for clis, tuis, browsers, electron, and web.
-
-the [harness map](./skills/pilot/references/harness.md) names where each one comes from in your harness. install those alongside zeph if you want the full set.
+`pilot` leans on three commands built into claude code: `/simplify` before a commit, `/run` to drive your app, and `/loop` for work that has to keep going.
 
 ## make it yours
 
 `pilot` is my style. you may not want exactly that.
 
-type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through zeph underneath. you keep zeph as the base and end up with your own routing skill alongside `pilot`.
+ask for your own skill with `/pilot write a skill for <workflow>`. you keep zeph as the base and add what is yours alongside `pilot`.
 
-models are configurable too. type [`/setup`](./skills/setup/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
+models are configurable too. type [`/setup`](./skills/setup/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, verification, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
 
 when a default changes, a rule written before the change still pins the old value. delete that role's line to pick up the new default.
 
 ## background hooks: tokeneconomizer
 
-on Claude Code, zeph also runs the hooks of [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (MIT, vendored in `lib/`, see [UPSTREAM.md](lib/UPSTREAM.md)). There is no slash command. The hooks:
+zeph also runs the hooks of [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (MIT, vendored in `lib/`, see [UPSTREAM.md](lib/UPSTREAM.md)). There is no slash command. The hooks:
 
 - inject repo facts learned from earlier sessions, when `microskills` is on (off by default).
 - redirect a turn that looks stuck in a failing loop, when `loopguard` is on (on by default). A small model call through your `claude` CLI judges the turn, and that call counts toward your usage.

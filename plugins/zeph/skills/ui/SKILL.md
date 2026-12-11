@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # UI
 
-Read [the harness map](../pilot/references/harness.md) once per session before you follow this skill.
-
 Adapted from anthropics/skills frontend-design (Apache-2.0, 41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f); modified: condensed and merged with interface review. License: [LICENSE-frontend-design.txt](./LICENSE-frontend-design.txt).
 
 Clean up adapts unslop by Damir Sokolovsky (CC BY 4.0, 8091f22aaf303843caf45528541f746b4767e3de); modified: condensed. See [slop.md](./references/slop.md) and [LICENSE-unslop.txt](./LICENSE-unslop.txt).
@@ -61,13 +59,13 @@ Work a similar prompt in your head. Any part of the plan you would have reached 
 
 ### 6. Critique
 
-Look at the result through the app-driving skill when it is installed, at mobile and desktop widths. Compare it with the plan and cut what doesn't serve the brief. Then run Review on the files you touched.
+Look at the result through `/run`, at mobile and desktop widths. Compare it with the plan and cut what doesn't serve the brief. Then run Review on the files you touched.
 
 ## Clean up
 
 For a screen that already exists. Keep its features, content and section order. Change how it looks, not what it does.
 
-1. **Screenshot before.** Capture the screen at the widths it ships at, through the app-driving skill when it is installed. Keep the image to compare against.
+1. **Screenshot before.** Capture the screen at the widths it ships at, through `/run`. Keep the image to compare against.
 2. **Find the signs.** Go through [slop.md](./references/slop.md) and list each sign with where it lives.
 3. **Fix one layer at a time, across the whole screen.** Finish a layer on every element before the next one: spacing, colour, icons, copy, type, layout, details, visuals, motion.
 4. **Screenshot after and compare.** Put the before and after side by side. Check that the features, content and section order match the original. Fix anything still on the sign list.

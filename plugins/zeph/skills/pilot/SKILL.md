@@ -2,33 +2,29 @@
 name: pilot
 description: zeph's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for /pilot or requests to work in this style.
 disable-model-invocation: true
-icon: crown
-color: yellow
 ---
 
 # Pilot
 
-Read [the harness map](references/harness.md) once per session before you follow this skill.
-
-Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `pilot-agent` prompt.
+Bundled skills live at `../<name>/SKILL.md` from this file. To run one, read that file and follow it, since the `Skill` tool refuses most of them. Tell the user to type `/zeph:<name>`.
 
 ## Non-negotiables
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf file you read this session.
+The Principles section below grounds every trigger.
 
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any subagent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. The cold-read subagent is the one exception: its kickoff is the doc path alone, and it is never the delegate agent. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `pilot-agent`.
+- Starting any subagent → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. The cold-read subagent is the one exception: its kickoff is the doc path alone, and it is never `zeph:pilot-agent`. Keep the rest of the kickoff to the goal and the task.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Writing, changing, or reviewing an endpoint, webhook, route handler, or server action → **failure-map** before the first line of code or the first review comment.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
-- Before commit → the cleanup pass before a commit. Before review → **no-comments**.
-- Shipping UI / IDE / CLI → the app-driving skill.
+- Before commit → `/simplify`. Before review → **no-comments**.
+- Shipping UI / IDE / CLI → `/run`.
 - Visual or UI design, or UI and accessibility review → **ui**. React component API design → **vercel-composition-patterns**, which ships outside zeph: use it only when installed, otherwise name its install command, `npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns`, and continue.
 - A number you measured → **benchmark-checklist**.
-- PR status → the **Babysit** playbook, not the harness's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
+- PR status → the **Babysit** playbook, not a built-in babysit skill. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits. Posting or answering any review comment → `references/review-comments.md`.
 - Long or unattended work → **show-me-your-work**.
 
@@ -77,13 +73,15 @@ Read the leaf file in full for any principle you apply. Each entry names when it
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Just do it.** Reversible work in the checkout and read-only tool calls proceed without asking.
+
+**Ask first** before an action other people see or that spends shared resources, such as team chat, ticket updates, review comments or kicking off evals. A request that names the action, or the playbook that request starts, already authorizes it.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 
-**The user's always-on rules win.** The harness's always-on project and user rules override these defaults. Where they say to propose a non-trivial edit and wait for confirmation, propose and wait.
+**The user's always-on rules win.** The project's and the user's `CLAUDE.md` and `.claude/rules` override these defaults. Where they say to propose a non-trivial edit and wait for confirmation, propose and wait.
 
 **Checkout safety.** The checkout rules in [`worker.md`](worker.md) bind this chat too.
 
@@ -91,9 +89,9 @@ Read the leaf file in full for any principle you apply. Each entry names when it
 
 ## Subagents
 
-**Use the delegate agent for any subagent you spawn directly inside a playbook step.** The chat that receives `/pilot` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own subagent type. Respect it.
+**Use `zeph:pilot-agent` for any subagent you spawn directly inside a playbook step.** The chat that receives `/pilot` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own subagent type. Respect it.
 
-**Defaults for every subagent spawn.** In the background, not read-only (a read-only subagent loses MCP), file pointers not inlined context, and an explicit model per role, project workers included. `/setup` writes the models rule, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model. The harness map says what to pass for it. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`.
+**Defaults for every subagent spawn.** In the background, not read-only (a read-only subagent loses MCP), file pointers not inlined context, and an explicit model per role, project workers included. `/setup` writes the models rule, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. The models rule is `~/.claude/rules/zeph-models.md`. Every new session loads it. If its lines are not in context, read it. A line such as `opus high` is `model: "opus"`, `effort: "high"`. A line of `inherit-parent` or `auto` runs the role on the parent model: omit `model` and spawn a general-purpose subagent, or pass the parent's alias when `CLAUDE_CODE_SUBAGENT_MODEL` is set. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, verification reads `verification`, `zeph:cold-reader` reads `cold read`, `zeph:comment-sicko` reads `comment review`, and trivial mechanical edits read `feature, refactoring`.
 
 - Code, prose, and judgment: `opus high`.
 - Trivial mechanical edits: `opus high`.
@@ -101,7 +99,7 @@ Read the leaf file in full for any principle you apply. Each entry names when it
 
 **Fable runs only when the user names it for this task.** Difficulty alone never qualifies.
 
-**Match the level to the job.** Start from the role's line or default; the `/setup` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `opus high` by default. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then `inherit-parent`. Say so.
+**Match the level to the job.** Start from the role's line or default; the `/setup` budget sets its level. Panel seats keep their listed level. Lower any other role one step for routine or mechanical work. Raise one only when the user asks. No role runs above `xhigh`. Verification always runs on the `verification` line, `opus high` by default. If the spawn rejects a model, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid model of the same family, then `inherit-parent`. Say so.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt in a fresh subagent with a different lens.
 
@@ -113,6 +111,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first. Large, cross-cutting, or unattended work, or a task no playbook fits, takes the Figure it out playbook, which designs one. So does a request to figure it out.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todo list first, with `TodoWrite` when the session offers it and in your reply otherwise. Large, cross-cutting, or unattended work, or a task no playbook fits, takes the Figure it out playbook, which designs one. So does a request to figure it out.
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR, Figure it out.

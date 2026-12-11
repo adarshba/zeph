@@ -1,6 +1,6 @@
 # Triage prompt
 
-The prompt an unattended run sends. A poll run finds the new alerts itself; an event-driven run fills one alert's coordinates from its trigger.
+The prompt an unattended run sends. A poll run finds the new alerts itself; a run for one alert fills in that alert's coordinates.
 
 ```text
 Run the zeph benny skill unattended.

@@ -2,15 +2,10 @@
 dropping them.
 
 An agent's tool definitions are re-sent, and billed, on every request, whether or not a
-repository's work ever calls them. Two paths, chosen by agent:
-
-  * Evidence pruning (Claude Code, Copilot) -- `ToolingConfig.evidence`: a tool is proposed once
-    it has been LOADED BUT UNUSED for `evidence` consecutive sessions; a protected work-surface
-    tool, or one ever seen in use, never is. With `judge=True` a per-task LLM judge may also
-    drop tools the task text makes irrelevant, its cost charged to the ledger.
-  * Capability pruning (Codex) -- `ToolingConfig.codex_untool`: whole capability PACKAGES leave
-    Codex's request through the evidence-gated controller in `codex.CodexUntoolProfile`. The
-    stage computes the mask; mapping it onto Codex's configuration is the caller's job.
+repository's work ever calls them. With `ToolingConfig.evidence`, a tool is proposed once it has
+been LOADED BUT UNUSED for `evidence` consecutive sessions; a protected work-surface tool, or one
+ever seen in use, never is. With `judge=True` a per-task LLM judge may also drop tools the task
+text makes irrelevant, its cost charged to the ledger.
 
 The evidence (`used_tools`, `tool_unused_streaks`, the catalog) accrues every session even when
 pruning is off, so switching it on later starts from what was already seen.
@@ -18,10 +13,7 @@ pruning is off, so switching it on later starts from what was already seen.
 import os
 
 from ..stage import Stage
-from . import codex as cu
 from .tools import judge_tools_for_task
-
-_CODEX_AGENTS = ("codex",)
 
 
 class ToolingStage(Stage):
@@ -43,14 +35,6 @@ class ToolingStage(Stage):
         self._warned_no_catalog = False   # one loud warning per stream, not per task
         self.catalog_desc = {}           # {tool: description} for the per-task judge
 
-        # ---- Codex-native capability controller ----
-        self.codex_profile = None
-        self._codex_selection = None
-        if cfg.codex_untool and agent in _CODEX_AGENTS:
-            if not repo or not results_root:
-                raise ValueError("Codex capability pruning requires repo and results_root")
-            self.codex_profile = cu.CodexUntoolProfile(repo, results_root, fresh=fresh)
-
         # ---- generic per-task instruction-aware judge: redacted-issue lookup ----
         self.problem_by_iid = {}
         if cfg.judge and adapter is not None:
@@ -67,7 +51,7 @@ class ToolingStage(Stage):
         self._task_judge_tokens = 0
         self._task_judge_dropped = []
 
-    # -- construction: this task's tool-exclusion set / codex capability mask --
+    # -- construction: this task's tool-exclusion set / capability mask --
     def build_tools(self, task, i):
         iid = task["instance_id"]
         cfg = self.cfg
@@ -75,15 +59,6 @@ class ToolingStage(Stage):
         self._task_judge_dropped = []
         self._ev_reaudit = False
 
-        # Codex path: freeze the capability mask; the runner maps it to prune-items.
-        if self.codex_profile is not None:
-            self._codex_selection = self.codex_profile.begin_task(
-                iid, problem_statement=task.get("problem_statement", ""))
-            self._exclude_tools = list(
-                self._codex_selection.get("relay_capabilities") or ())
-            return list(self._exclude_tools)
-
-        # Generic evidence path (Claude / Copilot).
         if cfg.evidence:
             ev_reaudit = (cfg.evidence_reaudit > 0 and i > 0
                           and i % cfg.evidence_reaudit == 0)
@@ -113,23 +88,6 @@ class ToolingStage(Stage):
         self._exclude_tools = None
         return None
 
-    def run_kwargs(self, task):
-        """Hand the runner the frozen mask's CONFIG half (evidence pruning needs none).
-
-        The relay half already crosses the seam as `build_tools`' return value, but the two
-        are not interchangeable and the config half cannot be recovered from it: the
-        `collaboration` package expands to NO relay id (see `codex_untool._RELAY_CAPABILITIES`),
-        so a runner reading only `exclude_tools` would prune it from nothing while the row
-        reported it pruned -- an overstated saving on the arm whose whole claim is the
-        saving. Passing the logical capability names keeps Layer 1 free of any Codex
-        config knowledge: which toggles remove a package is the runner's business, because
-        the runner is what owns the request contract.
-        """
-        if self.codex_profile is None:
-            return {}
-        selection = self._codex_selection or {}
-        return {"codex_config_capabilities": list(
-            selection.get("config_capabilities") or ())}
 
     # -- post-rollout: accrue usage + mechanism bookkeeping --
     def after_task(self, task, row, run_dir_path, srow):
@@ -138,27 +96,6 @@ class ToolingStage(Stage):
         task_used = (set(self.adapter.tool_usage(transcript).keys())
                      if self.adapter else set())
         self.used_tools.update(task_used)
-
-        # ---- Codex capability pruning ----
-        if self.codex_profile is not None:
-            selection = self._codex_selection or {}
-            usage = cu.inspect_usage(transcript)
-            record = self.codex_profile.observe(usage, resolved=srow.get("resolved"))
-            srow["codex_untool_active"] = True
-            srow["codex_untool_profile"] = cu.PROFILE_VERSION
-            srow["codex_untool_reason"] = selection.get("reason")
-            srow["codex_untool_config_capabilities"] = list(
-                selection.get("config_capabilities") or ())
-            srow["codex_untool_relay_capabilities"] = list(
-                selection.get("relay_capabilities") or ())
-            srow["codex_untool_core_capabilities"] = list(
-                selection.get("core_capabilities") or ())
-            srow["codex_untool_newly_pruned"] = record["newly_pruned"]
-            srow["codex_untool_mask_after"] = record["mask_after"]
-            srow["codex_untool_usage_attempted"] = record["attempted"]
-            srow["codex_untool_usage_completed"] = record["completed"]
-            srow["codex_untool_adapt_tokens"] = 0
-            return 0
 
         # ---- evidence pruning bookkeeping ----
         if cfg.evidence:

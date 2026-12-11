@@ -1,6 +1,6 @@
 # Steer with principle names
 
-zeph ships 24 principles, one short file each inside the pilot skill. `/pilot` reads their index at the start of every multi-step task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed.
+zeph ships 24 principles, one short file each inside the pilot skill. `/pilot` reads their index at the start of every multi-step task, and applies the ones the task triggers.
 
 You don't invoke principles. You use their names to steer. Each name points at a complete rule the agent has already read, so one phrase redirects the work more precisely than a paragraph of instructions.
 
@@ -24,7 +24,7 @@ Say two parallel attempts are about to write to the same branch:
 separate before serializing shared state. give each attempt its own worktree, no locks.
 ```
 
-Each phrase lands because the rule behind it is specific. The agent still has to say, in its reply, which decision the rule changed. A principle citation with no decision behind it means the agent named the rule without applying it.
+Each phrase lands because the rule behind it is specific.
 
 ## The 24, briefly
 
@@ -65,7 +65,7 @@ The delegation principles keep parallel work sane:
 
 And one meta principle:
 
-- [Encode Lessons in Structure](../../skills/pilot/principles/encode-lessons-in-structure.md) turns advice you've repeated twice into a lint, check, or script. [`/correct`](../../skills/correct/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-correct).
+- [Encode Lessons in Structure](../../skills/pilot/principles/encode-lessons-in-structure.md) turns advice you've repeated twice into a lint, check, or script.
 
 Don't memorize the list. Skim it now, then come back when you catch the agent doing something a name here would have prevented. That's how the vocabulary sticks.
 

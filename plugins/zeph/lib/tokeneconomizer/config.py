@@ -3,8 +3,7 @@
 
   * `InjectionConfig` -- micro-skills: which distiller renders the block (`envfacts`, the paid
                          `distiller`, or both), its caps, and the proposer's cadence;
-  * `ToolingConfig`   -- tool pruning: the evidence threshold, the optional per-task judge, and
-                         Codex's capability controller;
+  * `ToolingConfig`   -- tool pruning: the evidence threshold and the optional per-task judge;
   * `SpiralConfig`    -- the loop guard as a benchmark harness runs it (the plugin's guard takes
                          its settings from `plugin.config`).
 
@@ -53,29 +52,23 @@ class InjectionConfig:
 class ToolingConfig:
     """Tool pruning.
 
-    Evidence pruning (Claude Code / Copilot):
       * evidence          -- drop a tool loaded-but-unused for >= this many tasks (>0 on).
       * evidence_reaudit  -- periodically reload the full catalog every this many tasks.
       * judge             -- add a per-task instruction-aware LLM tool judge.
-
-    Codex capability pruning:
-      * codex_untool      -- enable the evidence-gated, resolve-safe capability controller.
     """
     evidence: int = 0
     evidence_reaudit: int = 0
     judge: bool = False
-    codex_untool: bool = False
 
     @property
     def enabled(self):
-        return bool(self.evidence or self.codex_untool)
+        return bool(self.evidence)
 
 
 @dataclass
 class SpiralConfig:
-    """The loop guard in a benchmark harness (generic for Claude/Copilot; Codex-native for
-    Codex)."""
-    guard: bool = False            # generic loop guard (Claude / Copilot)
+    """The loop guard in a benchmark harness."""
+    guard: bool = False            # generic loop guard
     judge: bool = False            # sampled LLM trace-judge for the abort decision
     nudge: bool = False            # rung-1 same-container nudge before abort
     nudge_llm: bool = False        # LLM-written nudge redirect (vs the count template)
@@ -83,21 +76,9 @@ class SpiralConfig:
     frozen_envelope: float = None  # pre-registered resolved-turn envelope for SHORT
                                    # streams where within-stream p90 never warms up;
                                    # None = learn within-stream only.
-    codex_spiral: bool = False     # Codex-native controller (post-green finalize)
-    # Which Codex policy: "post-green" (the shipped finalize rule alone) or "defensive"
-    # (finalize plus every deterministic spiral signature, two distinct nudges per task,
-    # never an abort).
-    codex_spiral_profile: str = "post-green"
-    CODEX_SPIRAL_PROFILES = ("post-green", "defensive")
-
-    def __post_init__(self):
-        if self.codex_spiral_profile not in self.CODEX_SPIRAL_PROFILES:
-            raise ValueError(f"codex_spiral_profile must be one of "
-                             f"{self.CODEX_SPIRAL_PROFILES}, got {self.codex_spiral_profile!r}")
-
     @property
     def enabled(self):
-        return bool(self.guard or self.codex_spiral)
+        return bool(self.guard)
 
 
 def needs_optimizer(config):
@@ -138,15 +119,12 @@ class EconomizerConfig:
         tooling = ToolingConfig(
             evidence=int(getattr(args, "untool_evidence", 0)),
             evidence_reaudit=int(getattr(args, "untool_evidence_reaudit", 0)),
-            judge=bool(getattr(args, "untool_judge", False)),
-            codex_untool=bool(getattr(args, "codex_untool", False)))
+            judge=bool(getattr(args, "untool_judge", False)))
         spiral = SpiralConfig(
             guard=bool(getattr(args, "spiral_guard", False)),
             judge=bool(getattr(args, "spiral_judge", False)),
             nudge=bool(getattr(args, "spiral_nudge", False)),
             nudge_llm=bool(getattr(args, "spiral_nudge_llm", False)),
             aggr=getattr(args, "spiral_aggr", "default"),
-            frozen_envelope=getattr(args, "spiral_frozen_envelope", None),
-            codex_spiral=bool(getattr(args, "codex_spiral", False)),
-            codex_spiral_profile=getattr(args, "codex_spiral_profile", None) or "post-green")
+            frozen_envelope=getattr(args, "spiral_frozen_envelope", None))
         return cls(injection=injection, tooling=tooling, spiral=spiral)

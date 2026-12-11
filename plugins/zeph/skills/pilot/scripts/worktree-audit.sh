@@ -69,14 +69,12 @@ elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Each harness slugs the repo path its own way; see ../references/harness.md. Claude Code
+# Claude Code slugs the repo path with "/" and "." turned into "-". It
 # also gives a session started inside a worktree its own folder, named for the
 # worktree's path.
-cursor_slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
 claude_slug=$(printf '%s' "$main_wt" | sed 's#[/.]#-#g')
 transcripts=()
-for dir in "$HOME/.cursor/projects/$cursor_slug/agent-transcripts" \
-	"$HOME/.claude/projects/$claude_slug" "$HOME/.claude/projects/$claude_slug"-*; do
+for dir in "$HOME/.claude/projects/$claude_slug" "$HOME/.claude/projects/$claude_slug"-*; do
 	[ -d "$dir" ] && transcripts+=("$dir")
 done
 now=$(date +%s)

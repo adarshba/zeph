@@ -31,12 +31,10 @@ _EDIT_TOOLS = ("edit", "str_replace", "create")
 # full of `assert` read back is not a failure, nor is reading it twice a repeated one.
 _CONTENT_TOOLS = ("view", "grep", "glob")
 
-# Normalize agent-specific tool names to the copilot-style canonical names the folding
-# logic below keys on, so ONE code path handles both the Copilot stream schema and Claude
-# Code's stream-json (which names tools Bash/Read/Edit/Write/Grep/Glob/MultiEdit). Unknown
-# names pass through unchanged.
+# Claude Code's tool names, normalized to the canonical names the folding logic below keys on.
+# Unknown names pass through unchanged.
 _TOOL_CANON = {
-    "bash": "bash", "shell": "bash", "powershell": "bash",
+    "bash": "bash", "powershell": "bash",
     "read": "view", "view": "view",
     "grep": "grep",
     "glob": "glob",
@@ -51,14 +49,12 @@ def canon_tool(name):
 
 
 def completed_calls(line, pend):
-    """Schema-agnostic fold of ONE streamed JSONL line into completed (name, args, result)
-    tool calls, so the live guards work for BOTH the Copilot stream
-    (tool.execution_start/complete) AND Claude Code's stream-json (assistant.tool_use /
-    user.tool_result). `pend` is a caller-owned dict {callId -> {name,args}} carried across
-    lines to pair a start/tool_use with its later complete/tool_result. Yields a list of
-    completed calls finished on THIS line (0, 1, or — for a Claude user msg batching
-    several tool_results — more). Tool names are canonicalized so downstream keying is
-    uniform; unpaired results fall back to name '?'."""
+    """Fold ONE line of Claude Code's stream-json (assistant.tool_use / user.tool_result) into
+    completed (name, args, result) tool calls. `pend` is a caller-owned dict {callId ->
+    {name,args}} carried across lines to pair a tool_use with its later tool_result. Returns the
+    calls finished on THIS line (0, 1, or more for a user msg batching several tool_results).
+    Tool names are canonicalized so downstream keying is uniform; unpaired results fall back to
+    name '?'."""
     try:
         ev = json.loads(line)
     except Exception:
@@ -67,35 +63,6 @@ def completed_calls(line, pend):
         return []
     t = ev.get("type")
     out = []
-    # ---- Codex exec --json schema ----
-    if t == "item.completed":
-        item = ev.get("item") or {}
-        kind = item.get("type")
-        if kind == "command_execution":
-            out.append(("bash", {"command": item.get("command") or ""},
-                        item.get("aggregated_output") or ""))
-        elif kind == "file_change":
-            changes = item.get("changes") or []
-            paths = [c.get("path") for c in changes
-                     if isinstance(c, dict) and c.get("path")]
-            out.append(("edit", {"path": paths[0] if paths else "",
-                                  "paths": paths, "changes": changes}, ""))
-        return out
-    # ---- Copilot schema ----
-    if t == "tool.execution_start":
-        d = ev.get("data", {}) if isinstance(ev.get("data"), dict) else {}
-        pend[d.get("toolCallId")] = {"name": d.get("toolName"),
-                                     "args": d.get("arguments", {}) or {}}
-        return out
-    if t == "tool.execution_complete":
-        d = ev.get("data", {}) if isinstance(ev.get("data"), dict) else {}
-        info = pend.pop(d.get("toolCallId"), {"name": "?", "args": {}})
-        res = d.get("result") or {}
-        c = res.get("content") if isinstance(res, dict) else ""
-        out.append((canon_tool(info["name"]), info.get("args") or {},
-                    c if isinstance(c, str) else ""))
-        return out
-    # ---- Claude Code stream-json schema ----
     if t == "assistant":
         for b in (ev.get("message", {}) or {}).get("content", []) or []:
             if isinstance(b, dict) and b.get("type") == "tool_use":
@@ -179,7 +146,7 @@ class SpiralState:
         the output's own markers decide."""
         self.turns += 1
         args = args if isinstance(args, dict) else {}
-        tool_name = canon_tool(tool_name)   # accept Copilot- or Claude-named tools
+        tool_name = canon_tool(tool_name)
         action = tool_name or "?"
         if tool_name in _EDIT_TOOLS:
             # A patch names every file it changes in `paths`; any other edit names one.

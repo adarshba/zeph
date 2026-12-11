@@ -3,9 +3,8 @@ zeph
 
 If you want to go fast, go deep first.
 
-One skill set for Claude Code and Cursor. A router, pilot, picks a
-playbook for your task, and every change gets proven before it's called
-done.
+A skill set for Claude Code. A router, pilot, picks a playbook for your
+task, and every change gets proven before it's called done.
 
 A few skills you won't find elsewhere:
 
@@ -28,33 +27,17 @@ What is this?
 
 pilot reads your task, picks one of twenty-three playbooks (bug fix,
 feature, refactoring, perf, investigation, shipping and more) and runs the
-other skills as its steps need them. Skills use neutral terms;
-plugins/zeph/skills/pilot/references/harness.md maps each one to Claude
-Code and Cursor.
+other skills as its steps need them.
 
 
 Quick Start
 -----------
-
-Claude Code:
 
   claude plugin marketplace add adarshba/zeph
   claude plugin install zeph@zeph
 
 Inside a session, "/plugin marketplace add adarshba/zeph" and
 "/plugin install zeph@zeph" do the same.
-
-Codex, Cursor and other agents, skills only:
-
-  npx skills add adarshba/zeph
-
-A skills-only install copies the skill folders and nothing else. It has
-no background hooks, no "te" command line, no pilot-agent,
-comment-sicko or cold-reader subagent, no zeph: prefix, no guide and
-no plugin README,
-so the guide links in /help don't resolve there. The harness map covers Claude Code and
-Cursor only; Codex and other agents get the skills with no map of their
-terms.
 
 Then pick models with /zeph:setup and start real work with
 /zeph:pilot. Unsure which skill fits? Ask /zeph:help. Those three are
@@ -67,7 +50,7 @@ all you need to type. Say what you want, and what done looks like:
   /zeph:pilot write an rfc for moving sessions to redis. done means it has no open questions.
 
 Every other skill is pilot's toolbox. It picks one up when a step needs
-it, so you don't have to learn them. Other agents drop the zeph: prefix.
+it, so you don't have to learn them.
 
 You need Python 3.10+ for the hooks, gh for the PR playbooks and bun for
 the GitHub PR watcher.
@@ -114,7 +97,7 @@ conventions without it.
 Background hooks
 ----------------
 
-On Claude Code only, zeph also runs TokenEconomizer's hooks (MIT,
+zeph also runs TokenEconomizer's hooks (MIT,
 https://github.com/microsoft/TokenEconomizer). They guard against stuck
 loops and propose tool deny rules that you apply yourself. A turn that
 looks stuck costs a small model call. Learning repo facts is off by
@@ -145,7 +128,7 @@ Development
 
   bun install
   bun run check        manifests, names, frontmatter, links,
-                       harness-neutral prose, deny list, the two READMEs
+                       deny list, the two READMEs
   bun run check:full   plus the bundled script tests, the TokenEconomizer
                        hook and a live routing smoke
 

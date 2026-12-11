@@ -1,5 +1,5 @@
 {
-  "name": "@cursor-skill/pilot-tools",
+  "name": "@zeph/pilot-tools",
   "private": true,
   "type": "module",
   "scripts": {

@@ -2,7 +2,7 @@
 
 [![check](https://github.com/adarshba/zeph/actions/workflows/check.yml/badge.svg)](https://github.com/adarshba/zeph/actions/workflows/check.yml)
 
-One skill set for Claude Code and Cursor. A router, `/zeph:pilot`, picks a playbook for your task, and every change gets proven before it's called done.
+A skill set for Claude Code. A router, `/zeph:pilot`, picks a playbook for your task, and every change gets proven before it's called done.
 
 ## Start here
 
@@ -27,8 +27,7 @@ Say what you want, and what done looks like:
 Every other skill is pilot's toolbox. It picks one up when a step needs it, so you don't have to learn them.
 
 - **You need** Python 3.10+ for the hooks, `gh` for the PR playbooks and `bun` for the GitHub PR watcher.
-- **In the background**, on Claude Code only, [hooks](#background-hooks) watch for stuck loops, which can cost a small model call, and propose tool deny rules.
-- **Other agents** drop the `zeph:` prefix.
+- **In the background**, [hooks](#background-hooks) watch for stuck loops, which can cost a small model call, and propose tool deny rules.
 
 ![zeph's pilot fixing a failing test](docs/demo.gif)
 
@@ -42,11 +41,7 @@ A few skills you won't find elsewhere:
 - [`doc`](plugins/zeph/skills/doc/SKILL.md) writes RFCs, design docs and runbooks with every claim traced to the code.
 - [`interrogate`](plugins/zeph/skills/interrogate/SKILL.md) sends reviewers with different lenses to break a diff.
 
-Skills use neutral terms, and [`harness.md`](plugins/zeph/skills/pilot/references/harness.md) maps them to Claude Code and Cursor.
-
 ## Install
-
-Claude Code:
 
 ```sh
 claude plugin marketplace add adarshba/zeph
@@ -54,14 +49,6 @@ claude plugin install zeph@zeph
 ```
 
 Inside a session, `/plugin marketplace add adarshba/zeph` and `/plugin install zeph@zeph` do the same.
-
-Codex, Cursor and other agents, skills only:
-
-```sh
-npx skills add adarshba/zeph
-```
-
-A skills-only install copies the skill folders and nothing else. It has no background hooks, no `te` command line, no `pilot-agent`, `comment-sicko` or `cold-reader` subagent, no `zeph:` prefix, no guide and no plugin README, so the guide links in `/help` don't resolve there. The harness map covers Claude Code and Cursor only; Codex and other agents get the skills with no map of their terms.
 
 The [plugin README](plugins/zeph/README.md) lists every skill.
 
@@ -94,13 +81,13 @@ Anything that names real systems lives outside the repository, in `~/.config/zep
 
 ## Background hooks
 
-On Claude Code, zeph also runs [TokenEconomizer](https://github.com/microsoft/TokenEconomizer)'s hooks (MIT). They guard against stuck loops and propose tool deny rules that you apply yourself. A turn that looks stuck costs a small model call. Learning repo facts is off by default. State is in `~/.tokeneconomizer`. What each one does, and how to turn it off, is in the [plugin README](plugins/zeph/README.md#background-hooks-tokeneconomizer). Do not also install the standalone tokeneconomizer plugin.
+zeph also runs [TokenEconomizer](https://github.com/microsoft/TokenEconomizer)'s hooks (MIT). They guard against stuck loops and propose tool deny rules that you apply yourself. A turn that looks stuck costs a small model call. Learning repo facts is off by default. State is in `~/.tokeneconomizer`. What each one does, and how to turn it off, is in the [plugin README](plugins/zeph/README.md#background-hooks-tokeneconomizer). Do not also install the standalone tokeneconomizer plugin.
 
 ## Check
 
 ```sh
 bun install
-bun run check        # manifests, names, frontmatter, links, harness-neutral prose, deny list, the two READMEs
+bun run check        # manifests, names, frontmatter, links, deny list, the two READMEs
 bun run check:full   # plus the bundled script tests, the TokenEconomizer hook and a live routing smoke
 ```
 

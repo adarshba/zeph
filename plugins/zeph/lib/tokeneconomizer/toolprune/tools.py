@@ -1,6 +1,6 @@
 """The tool sets tool pruning never touches, and the optional per-task tool judge.
 
-`PROTECTED_TOOLS` is the work surface (shell, read, edit, search) on every agent; nothing prunes
+`PROTECTED_TOOLS` is the work surface (shell, read, edit, search); nothing prunes
 it. `INAPPLICABLE_TOOLS` are tools that cannot help a single headless task by construction
 (orchestration, scheduling, session memory, interactive questions). `judge_tools_for_task` is
 the paid, instruction-aware judge: it reads the task text and the catalog and says which tools
@@ -12,19 +12,8 @@ import re
 from ..pricing import approx_tokens as _approx_tokens
 
 INAPPLICABLE_TOOLS = (
-    # sub-agent orchestration (a single sealed task has nothing to delegate to)
-    "task", "list_agents", "read_agent", "write_agent",
-    # session DB / scheduling / skills / CLI self-docs — irrelevant to solving code
-    "sql", "session_store_sql", "manage_schedule", "skill",
-    "fetch_copilot_cli_documentation",
-    # persistent memory (also off by default headless) and its vote tool
-    "store_memory", "vote_memory",
-    # interactive Q&A: headless can never get an answer
-    "ask_user",
-    # ---- Claude Code tool names (PascalCase; disjoint from the Copilot names
-    # above, so listing both is safe regardless of --agent). These are
-    # inapplicable-by-construction for one sealed headless SWE-bench task.
-    # Work surface (Bash/Edit/Read/Write/Grep/Glob) is kept.
+    # Inapplicable by construction for one sealed headless task. The work surface
+    # (Bash/Edit/Read/Write/Grep/Glob) is kept.
     # sub-agent orchestration + workflow engine (nothing to delegate to):
     "Agent", "Workflow",
     # task list / scheduling / cron (no session persistence in a single task):
@@ -39,11 +28,6 @@ INAPPLICABLE_TOOLS = (
 )
 # Tools that must always stay available regardless of usage (the real work surface).
 PROTECTED_TOOLS = frozenset({
-    "bash", "view", "grep", "glob", "edit", "create", "str_replace",
-    "read_bash", "stop_bash", "list_bash", "read_file",
-    # Codex's complete native work surface (fixed; neither schema is removable).
-    "shell", "apply_patch",
-    # Claude Code work-surface names:
     "Bash", "PowerShell", "Edit", "Write", "Read", "Grep", "Glob", "MultiEdit",
 })
 

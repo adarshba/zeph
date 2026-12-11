@@ -9,10 +9,9 @@
     te microskills unforget ID ...    bring forgotten facts back, as they were
     te toolprune show                 the proposed deny list, and the evidence behind it
     te toolprune apply [ITEM ...]     write the proposal (or the named items) to the repository's
-                                      settings: tools (Claude Code), capabilities (Codex) or
-                                      MCP servers (Copilot)
+                                      `.claude/settings.local.json`
     te toolprune restore [ITEM ...]   remove entries this plugin added
-    te toolprune refresh-catalog      record the tool list a fresh session loads (Claude, Copilot)
+    te toolprune refresh-catalog      record the tool list a fresh session loads
     te toolprune measure              measure the request with and without the proposal
     te toolprune apply-pending        write a pending `auto` deny list once the repository has
                                       been idle long enough (the fold starts it, detached)
@@ -24,33 +23,26 @@
     te repomap [show | refresh]       the repository map (`repomap=on`): what is cached, or
                                       make it now
     te history import [--dry-run]     fold this repository's sessions from before the plugin,
-                                      from the agent's own logs (no model calls,
+                                      from Claude Code's own logs (no model calls,
                                       no deny list written; only before any session is folded;
                                       with `history_import=on`, the first session start runs
                                       it by itself)
     te history [import --status]      what that import did here
     te repos                          every repository with state here: how it was identified,
-                                      its agents and sessions, the checkouts seen, and the
+                                      its sessions, the checkouts seen, and the
                                       tools left out of each one's settings
     te repos migrate                  send state recorded under earlier keys where it belongs
                                       now (runs by itself, once, after an upgrade)
     te repos merge KEY [INTO]         merge the state directory KEY into INTO (default: this
                                       repository's), for state whose checkouts are gone
     te doctor                         check the installation
-    te --host copilot probe           real Copilot sessions in a throwaway repository: does a
-                                      learned fact change what the model does, and what does the
-                                      deny list save (makes model calls; see plugin/probe.py)
 
 `te facts` and `te untool` are the earlier names of `microskills` and `toolprune`, and still work.
-`--cwd` picks the repository (default: the current directory) and `--host` the agent
-(claude | codex | copilot | pi; default: `TE_HOST`, else the agent whose shell runs `te`, else
-claude).
+`--cwd` picks the repository (default: the current directory).
 """
 import argparse
-import glob
 import json
 import os
-import shlex
 import sys
 import time
 
@@ -69,8 +61,8 @@ def _ctx(args, env=None, session_id=None):
 
 def _unwritable(path):
     """Why the plugin cannot write its state at `path`, or None when it can. A command that
-    changes something checks first: a sandboxed agent (Codex's default sandbox makes everything
-    outside the workspace read-only) must not get half a change -- a deny list written to the
+    changes something checks first: a sandboxed agent (everything outside the workspace
+    read-only) must not get half a change -- a deny list written to the
     repository's settings, and no record that the plugin added it, which `restore` needs."""
     probe = os.path.join(path, f".write-test-{os.getpid()}")
     try:
@@ -89,7 +81,7 @@ def _refuse_unwritable(path):
         return 0
     print(f"not changed: TokenEconomizer cannot write its state in {path} ({why}). Inside a "
           f"sandboxed agent, run this command with permission to write outside the workspace "
-          f"(Codex asks you to approve it), or run it from a terminal as "
+          f"or run it from a terminal as "
           f"`~/.tokeneconomizer/bin/te {' '.join(sys.argv[1:]) or '...'}`.")
     return 1
 
@@ -274,7 +266,7 @@ def cmd_status(args):
         print(f"  pricing      {ledger['fallback_sessions']} of {ledger['priced_sessions']} "
               "priced sessions use the fallback curve (model not in the price table), so the "
               "total is approximate")
-    hist = history.describe(out["history"], ctx.host.name)
+    hist = history.describe(out["history"])
     if hist:
         print(f"  history      {hist}")
     i = out["microskills"]
@@ -405,30 +397,8 @@ def _toolprune_show(ctx, unt):
     if kept:
         print(f"kept, as you gave them back (`toolprune apply NAME` removes one again): "
               f"{', '.join(kept)}")
-    if host == "codex":
-        caps = unt.get("capabilities") or {}
-        if caps:
-            print("capabilities (removable from a project's .codex/config.toml):")
-            for c, e in sorted(caps.items()):
-                print(f"  {c:14s} loaded in {e['loaded_sessions']:3d} sessions "
-                      f"({e.get('loaded_prompts', e['loaded_sessions']):3d} prompts), unused in "
-                      f"{e['unused_sessions']:3d}{'  USED (kept)' if e['used'] else ''}")
-        trusted = denylist.codex_project_trusted(ctx.repo.root)
-        if trusted is False:
-            print("note: Codex reads a project's .codex/config.toml only in a TRUSTED project; "
-                  "trust this one in Codex first, or an applied proposal does nothing.")
-        return 0
-    if host == "copilot":
-        servers = unt.get("servers") or {}
-        if servers:
-            print("MCP servers (Copilot can only remove a whole server):")
-            for name, e in sorted(servers.items()):
-                state = ("USED (kept)" if e["used"] else
-                         f"unused for {e.get('unused_sessions', 0)} sessions "
-                         f"({e.get('unused_prompts', 0)} prompts)")
-                print(f"  {name:24s} {e['tools']:3d} tools, {state}")
     streaks = unt.get("streaks") or {}
-    if streaks and host == "claude":
+    if streaks:
         cfg = ctx.config
         prompts = unt.get("prompt_streaks") or {}
         print(f"how long each tool has gone unused (a tool never used is left out after "
@@ -444,8 +414,7 @@ def _toolprune_show(ctx, unt):
                   "evidence from its next session.")
         else:
             print(f"note: without `{launcher_command()} --host {host} toolprune refresh-catalog` only "
-                  + ("deferred and observed" if host == "claude" else "observed")
-                  + " tools are known, which leaves the always-loaded tools out of the evidence.")
+                  + "deferred and observed tools are known, which leaves the always-loaded tools out of the evidence.")
     return 0
 
 
@@ -491,7 +460,7 @@ def cmd_toolprune(args):
     ctx = _ctx(args)
     host = ctx.host.name
     if not denylist.supports(host):
-        print(f"tool pruning is not available on {host} (it declares only a handful of tools)")
+        print(f"tool pruning is not available on {host}")
         return 1
     unt = ctx.store.read("untool.json") or {}
     action = args.action
@@ -504,12 +473,6 @@ def cmd_toolprune(args):
         if not tools:
             print("nothing to apply")
             return 0
-        if host == "codex":
-            bad = [t for t in tools if t not in denylist.CODEX_TOGGLES]
-            if bad:
-                print(f"not a removable Codex capability: {', '.join(bad)} (choose from "
-                      f"{', '.join(denylist.CODEX_LIVE_CAPABILITIES)})")
-                return 2
         try:
             added = denylist.apply(ctx.repo.root, tools, ctx.store, host=host)
         except RuntimeError as e:
@@ -520,27 +483,6 @@ def cmd_toolprune(args):
         print(f"added: {', '.join(added) or '(already present)'}\n"
               f"in {denylist.settings_path(ctx.repo.root, host)} -- takes effect from the next "
               f"session.")
-        if host == "copilot" and added:
-            if denylist.copilot_folder_trusted(ctx.repo.root) is False:
-                print("warning: Copilot reads a repository's .github/copilot settings only in a "
-                      "trusted folder, and this one is not. Trust it (Copilot asks when you "
-                      "start it here), or the change does nothing.")
-            left = toolcheck.verify_copilot(ctx.repo.root,
-                                            denylist.applied_for(ctx.store, ctx.repo.root, host))
-            if left is not None:
-                print("checked with a local capture: " + ", ".join(
-                    f"{k} {'removed' if not v else f'still loaded ({v} tools)'}"
-                    for k, v in sorted(left.items())))
-        if host == "codex" and added:
-            if denylist.codex_project_trusted(ctx.repo.root) is False:
-                print("warning: this project is not trusted in Codex, which ignores a "
-                      "project's .codex/config.toml until it is. Trust it (Codex asks when "
-                      "you start it here), or the change does nothing.")
-            state = toolcheck.verify_codex(ctx.repo.root,
-                                           denylist.applied_for(ctx.store, ctx.repo.root, host))
-            if state:
-                print("codex features list: " + ", ".join(
-                    f"{k}={'on' if v else 'off'}" for k, v in sorted(state.items())))
         return 0
     if action == "restore":
         try:
@@ -558,11 +500,7 @@ def cmd_toolprune(args):
     if action == "apply-pending":
         return _wait_and_apply(args)
     if action == "refresh-catalog":
-        if host == "codex":
-            print("Codex needs no catalog: its removable capabilities are a fixed set "
-                  f"({', '.join(denylist.CODEX_LIVE_CAPABILITIES)}), read from each session.")
-            return 0
-        path, tools = toolcheck.refresh_catalog(state_root(), host=host)
+        path, tools = toolcheck.refresh_catalog(state_root())
         print(f"{len(tools)} tools recorded in {path}:\n  " + ", ".join(tools))
         return 0
     if action == "measure":
@@ -572,7 +510,7 @@ def cmd_toolprune(args):
             print("no proposal to measure")
             return 1
         try:
-            res = toolcheck.measure(tools, host=host)
+            res = toolcheck.measure(tools)
         except RuntimeError as e:
             print(f"not measured: {e}")
             return 1
@@ -604,20 +542,16 @@ def cmd_repomap(args):
     return 0
 
 
-def _rtk_hook():
-    """Where rtk's PreToolUse hook is registered for Claude Code or Copilot, if anywhere."""
-    found = []
-    for path in (os.path.expanduser("~/.claude/settings.json"),
-                 *glob.glob(os.path.expanduser("~/.copilot/hooks/*.json"))):
-        try:
-            if "rtk" in open(path, encoding="utf-8").read():
-                found.append(path)
-        except OSError:
-            pass
-    return found
-
-
 # ---- config / doctor / fold ----------------------------------------------------------------
+def _rtk_hook():
+    """Where rtk's PreToolUse hook is registered for Claude Code, if anywhere."""
+    path = os.path.expanduser("~/.claude/settings.json")
+    try:
+        return [path] if "rtk" in open(path, encoding="utf-8").read() else []
+    except OSError:
+        return []
+
+
 def _config_view(cfg):
     """The settings as a person reads them: each mechanism on or off, its settings, and the
     guard's thresholds with the numbers a `loopguard.<name>` setting would replace."""
@@ -648,8 +582,6 @@ def _config_view(cfg):
                     "history_max_sessions": d.pop("history_max_sessions"),
                     "history_days": d.pop("history_days"),
                     "history_dirs": d.pop("history_dirs")},
-        "droid": {"state": "on" if cfg.droid_sidecall else "off",
-                  "droid_sidecall": d.pop("droid_sidecall")},
         "other": d,
         "warnings": cfg.warnings,
     }
@@ -690,7 +622,7 @@ def cmd_config(args):
     print(f"{path}: {json.dumps(cur, sort_keys=True)}")
     print("applies from the next hook call; a new fact-size cap applies once the next session "
           "has been folded")
-    if {canonical(k) for k in updates} & {"microskills", "loopguard", "droid_sidecall"} and sidecall.resume(
+    if {canonical(k) for k in updates} & {"microskills", "loopguard"} and sidecall.resume(
             ctx.host.name, ctx.root):
         print(f"the plugin's model calls through `{sidecall.call_name(ctx.host.name)}` will be "
               f"tried again")
@@ -721,7 +653,7 @@ def _print_history(ctx, doc):
         print(f"no import of earlier sessions recorded for {ctx.repo.label}"
               + ("" if ctx.config.history_import else " (history_import is off)"))
         return
-    print(f"{ctx.repo.label}: {history.describe(doc, ctx.host.name) or doc.get('state')}")
+    print(f"{ctx.repo.label}: {history.describe(doc) or doc.get('state')}")
     skipped = doc.get("skipped") if isinstance(doc.get("skipped"), dict) else {}
     if doc.get("over_limit"):
         skipped = dict(skipped, older_than_the_newest=doc["over_limit"])
@@ -735,9 +667,6 @@ def cmd_history(args):
     if args.action == "status" or args.status:
         _print_history(ctx, history.summary(ctx))
         return 0
-    if not ctx.host.keeps_history:
-        print(f"{ctx.host.name}: no session history the plugin reads")
-        return 1
     if args.dry_run:
         p = history.plan(ctx)
         print(f"{len(p['sessions'])} earlier session(s) of {ctx.repo.label} would be read"
@@ -876,14 +805,6 @@ def cmd_repos(args):
     return 0
 
 
-def cmd_probe(args):
-    if args.host != "copilot":
-        print(f"the probe runs on Copilot only so far: `{launcher_command()} --host copilot probe`")
-        return 2
-    from . import probe
-    return probe.run(sessions=args.sessions, model=args.model, keep=args.keep)
-
-
 def cmd_doctor(args):
     ok = sys.version_info >= (3, 10)
     print(f"python      {sys.version.split()[0]} {'ok' if ok else '(needs >= 3.10)'}")
@@ -898,74 +819,19 @@ def cmd_doctor(args):
         print(f"state root  {root} NOT writable: {e}")
         ok = False
     import shutil as _sh
-    # Only the agents installed here: a Codex-only machine has no Claude Code catalog to probe.
-    agents = [h for h in ("antigravity", "claude", "codex", "copilot", "droid", "grok", "hermes",
-                          "opencode", "pi")
-              if _sh.which(sidecall.claude_cli() if h == "claude" else
-                           sidecall.hermes_cli() if h == "hermes" else
-                           "agy" if h == "antigravity" else h)]
-    print("agents      " + (', '.join(agents) or 'none of antigravity (agy), claude, codex, '
-                             'copilot, droid, grok, hermes, opencode, pi on PATH'))
-    ctx = _ctx(args)          # the per-agent lines below read the settings in effect
+    agents = [h for h in hosts.HOSTS if _sh.which(sidecall.claude_cli())]
+    print("agents      " + (', '.join(agents) or 'claude not on PATH'))
+    ctx = _ctx(args)          # the lines below read the settings in effect
     for h in agents:
         pause = sidecall.paused(h, root)
         if pause:
             print(f"{h:11s} model calls paused since "
                   f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(pause['at']))}: "
-                  f"`{sidecall.call_name(h)}` said it is not signed in"
-                  + (" (or its model's provider comes from an extension the calls do not load: "
-                     "`pi_extensions`, `pi_cli`)" if h == "pi" else "") + "; "
+                  f"`{sidecall.call_name(h)}` said it is not signed in; "
                   f"`config set microskills=on` (or `loopguard=on`) tries again")
     if "claude" in agents:
         cat = os.path.join(root, "hosts", "claude", "catalog.json")
         print(f"claude      catalog {'present' if os.path.exists(cat) else 'not probed'}")
-    if "codex" in agents:
-        trusted = denylist.codex_project_trusted(ctx.repo.root)
-        if trusted is not None:
-            print(f"codex       this project is {'trusted' if trusted else 'NOT trusted'} "
-                  f"(an untrusted project's .codex/config.toml is ignored)")
-    if "copilot" in agents:
-        from urllib.parse import urlparse
-        from .sidecall import copilot_model
-        cat = os.path.join(root, "hosts", "copilot", "catalog.json")
-        print(f"copilot     catalog {'present' if os.path.exists(cat) else 'not probed'}")
-        base = os.environ.get("COPILOT_PROVIDER_BASE_URL")
-        route = (f"BYOK {os.environ.get('COPILOT_PROVIDER_TYPE') or 'openai'} at "
-                 f"{urlparse(base).netloc or base}" if base else "Copilot subscription")
-        print(f"copilot     {route}; side calls and `probe` use model "
-              f"{copilot_model() or '(Copilot default)'}")
-        if base:
-            print("copilot     note: Copilot does not pass COPILOT_PROVIDER_* to the plugin's "
-                  "hooks, so its model calls (micro-skills' proposer, the loop guard's judge) "
-                  "cannot use this provider")
-        ctrust = denylist.copilot_folder_trusted(args.cwd)
-        if ctrust is not None:
-            print(f"copilot     this folder is {'trusted' if ctrust else 'NOT trusted'} (an "
-                  f"untrusted folder's .github/copilot settings are ignored)")
-    if "droid" in agents:
-        sessions = os.environ.get("DROID_SESSIONS_DIR") or os.path.join(
-            os.path.expanduser("~"), ".factory", "sessions")
-        if getattr(ctx.config, "droid_sidecall", False):
-            side = "on (the `droid_sidecall` setting)"
-        elif sidecall.droid_enabled():
-            side = "on (TE_DROID_SIDECALL=1)"
-        else:
-            side = ("off (set `droid_sidecall=on` or TE_DROID_SIDECALL=1 to try them)")
-        print(f"droid       sessions {sessions}; side calls {side}; tool pruning is not "
-              f"available in the TUI")
-    if "hermes" in agents:
-        link = os.path.join(sidecall.hermes_home(), "plugins", "tokeneconomizer")
-        print(f"hermes      plugin {'linked at ' + link if os.path.exists(link) else 'not in ' + link}"
-              f" (it also needs `hermes plugins enable tokeneconomizer`)")
-    if "pi" in agents:
-        settings = os.path.join(os.environ.get("PI_CODING_AGENT_DIR") or os.path.join(
-            os.path.expanduser("~"), ".pi", "agent"), "settings.json")
-        try:
-            pkgs = json.load(open(settings, encoding="utf-8")).get("packages") or []
-        except (OSError, ValueError, AttributeError):
-            pkgs = []
-        mine = [p for p in pkgs if "tokeneconomizer" in json.dumps(p).lower()]
-        print(f"pi          package {'installed: ' + str(mine[0]) if mine else 'not in ' + settings}")
     print(f"repository  {ctx.repo.root}: {repos.describe(ctx.repo)}; state {ctx.repo.key}")
     home_git = os.path.join(paths.home_dir(), ".git")
     for path in repos.ignored_git_entries(args.cwd):
@@ -999,8 +865,8 @@ def build_parser():
     ap = argparse.ArgumentParser(prog="te", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cwd", default=os.getcwd())
-    ap.add_argument("--host", default=None, choices=sorted(hosts.HOSTS))
-    # The same two options are accepted after the subcommand too (`te fold --host codex ...`).
+    ap.add_argument("--host", default="claude", choices=sorted(hosts.HOSTS))
+    # The same two options are accepted after the subcommand too (`te fold --host claude ...`).
     # SUPPRESS keeps a subcommand that omits them from overwriting the top-level values.
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--cwd", default=argparse.SUPPRESS)
@@ -1057,63 +923,11 @@ def build_parser():
     p = add("repomap")
     p.add_argument("action", nargs="?", default="show", choices=("show", "refresh"))
     p.set_defaults(fn=cmd_repomap)
-    p = add("probe")
-    p.add_argument("--sessions", type=int, default=6)
-    p.add_argument("--model", default=None)
-    p.add_argument("--keep", action="store_true")
-    p.set_defaults(fn=cmd_probe)
     return ap
 
 
-def _recent_host(cwd):
-    """The agent whose state for this repository changed last, or None: from a plain terminal,
-    a Codex or Pi user means their own agent's state without typing `--host`."""
-    from .paths import repo_identity, repo_state_dir
-    try:
-        repo = repo_identity(cwd)
-    except OSError:
-        return None
-    seen = {}
-    for name in hosts.HOSTS:
-        d = repo_state_dir(repo, name)
-        if os.path.isdir(d):
-            seen[name] = max([os.path.getmtime(d)] + [os.path.getmtime(os.path.join(d, f))
-                                                      for f in os.listdir(d)])
-    return max(seen, key=seen.get) if seen else None
-
-
-def _split_argline(line):
-    """Split on whitespace and quotes as a POSIX shell would, but keep a backslash as typed:
-    on Windows `C:\\Python312\\python.exe` is a path, not two escapes. An unclosed quote
-    raises ValueError."""
-    lex = shlex.shlex(line, posix=True)
-    lex.whitespace_split = True
-    lex.escape = ""
-    lex.commenters = ""
-    return list(lex)
-
-
-def _expand_argline(argv):
-    """`--argline TEXT` stands for TEXT split by `_split_argline`: a host's slash command
-    (Pi's `/te ...`) hands over the line as typed, and a fact id may hold spaces and quotes."""
-    argv = list(sys.argv[1:] if argv is None else argv)
-    for i, a in enumerate(argv):
-        if a == "--argline" and i + 1 < len(argv):
-            return argv[:i] + _split_argline(argv[i + 1]) + argv[i + 2:]
-        if a.startswith("--argline="):
-            return argv[:i] + _split_argline(a.split("=", 1)[1]) + argv[i + 1:]
-    return argv
-
-
 def main(argv=None):
-    try:
-        argv = _expand_argline(argv)
-    except ValueError as e:
-        print(f"te: could not read the arguments: {e}")
-        return 2
     args = build_parser().parse_args(argv)
-    if args.host is None:
-        args.host = hosts.default_host(recent=_recent_host(args.cwd))
     try:
         return args.fn(args) or 0
     finally:
